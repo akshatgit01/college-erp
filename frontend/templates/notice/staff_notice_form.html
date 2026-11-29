@@ -1,0 +1,90 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="erpnext-card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-bullhorn text-warning mr-2"></i>
+                            {% if notice %}Edit Class Notice{% else %}Post Class Notice{% endif %}
+                        </h5>
+                        <p class="text-muted small mb-0 mt-1">Class: <strong>{{ academic_class.name }}</strong> ({{ academic_class.course.name }})</p>
+                    </div>
+                    <a href="{% url 'staff_class_workspace' academic_class.id %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to Workspace
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info py-2 px-3 mb-3 small">
+                        <i class="fas fa-info-circle mr-1"></i> This notice will only be visible to enrolled students in <strong>{{ academic_class.name }}</strong> and the class instructor.
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold text-dark">Notice Title <span class="text-danger">*</span></label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <small class="text-danger d-block mt-1">{{ form.title.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold text-dark">Notice Body / Content <span class="text-danger">*</span></label>
+                            {{ form.content }}
+                            {% if form.content.errors %}
+                                <small class="text-danger d-block mt-1">{{ form.content.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-7 form-group mb-3">
+                                <label class="font-weight-bold text-dark">Attachment <span class="text-muted small">(Optional)</span></label>
+                                {{ form.attachment }}
+                                {% if form.attachment.errors %}
+                                    <small class="text-danger d-block mt-1">{{ form.attachment.errors.0 }}</small>
+                                {% endif %}
+                                <small class="form-text text-muted">Upload lecture notes, problem sets, or reference PDFs (Max 10MB).</small>
+                                {% if notice and notice.attachment %}
+                                    <div class="mt-2">
+                                        <span class="badge badge-light p-2 border">
+                                            <i class="fas fa-paperclip mr-1 text-info"></i> Current: 
+                                            <a href="{% url 'download_notice_attachment' notice.id %}" target="_blank">
+                                                {{ notice.attachment.name }}
+                                            </a>
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-5 form-group mb-3 d-flex align-items-center">
+                                <div class="form-check mt-3">
+                                    {{ form.is_pinned }}
+                                    <label class="form-check-label font-weight-bold text-dark ml-2" for="{{ form.is_pinned.id_for_label }}">
+                                        <i class="fas fa-thumbtack text-warning mr-1"></i> Pin to top
+                                    </label>
+                                    <small class="form-text text-muted d-block">Pinned notices are displayed at the top of the class notices list.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-top pt-3 mt-3 d-flex justify-content-end">
+                            <a href="{% url 'staff_class_workspace' academic_class.id %}" class="btn btn-light mr-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary font-weight-bold px-4">
+                                <i class="fas fa-paper-plane mr-1"></i>
+                                {% if notice %}Update Notice{% else %}Post Notice{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

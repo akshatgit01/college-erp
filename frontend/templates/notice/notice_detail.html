@@ -1,0 +1,131 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-md-11">
+            <div class="erpnext-card shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap">
+                        <div class="mb-2">
+                            {% if notice.scope == 'COLLEGE' %}
+                                <span class="badge badge-primary px-3 py-2 text-uppercase mb-2 font-weight-bold">
+                                    <i class="fas fa-university mr-1"></i> College-Wide Announcement
+                                </span>
+                            {% else %}
+                                <span class="badge badge-success px-3 py-2 text-uppercase mb-2 font-weight-bold">
+                                    <i class="fas fa-chalkboard mr-1"></i> {{ notice.academic_class.name }} Notice
+                                </span>
+                            {% endif %}
+
+                            {% if notice.is_pinned %}
+                                <span class="badge badge-warning text-dark px-3 py-2 text-uppercase mb-2 font-weight-bold ml-1">
+                                    <i class="fas fa-thumbtack mr-1"></i> Pinned
+                                </span>
+                            {% endif %}
+
+                            <h3 class="font-weight-bold text-dark mt-2 mb-2">{{ notice.title }}</h3>
+
+                            <div class="text-muted small d-flex align-items-center flex-wrap">
+                                <span class="mr-3">
+                                    <i class="fas fa-user-circle mr-1 text-primary"></i> 
+                                    <strong>{{ notice.created_by.get_full_name|default:notice.created_by.email }}</strong>
+                                </span>
+                                <span class="mr-3">
+                                    <i class="fas fa-calendar-alt mr-1 text-secondary"></i> 
+                                    {{ notice.created_at|date:"F d, Y · h:i A" }}
+                                </span>
+                                {% if notice.updated_at|date:"U" != notice.created_at|date:"U" %}
+                                    <span class="font-italic text-muted">
+                                        (Edited {{ notice.updated_at|date:"M d, Y" }})
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div>
+                            {% if notice.scope == 'CLASS' and notice.academic_class %}
+                                {% if user.user_type == '2' %}
+                                    <a href="{% url 'staff_class_workspace' notice.academic_class.id %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-arrow-left mr-1"></i> Back to Class
+                                    </a>
+                                {% elif user.user_type == '3' %}
+                                    <a href="{% url 'student_class_workspace' notice.academic_class.id %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-arrow-left mr-1"></i> Back to Class
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'admin_home' %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                {% if user.user_type == '1' %}
+                                    <a href="{% url 'admin_manage_notices' %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-arrow-left mr-1"></i> Manage Notices
+                                    </a>
+                                {% elif user.user_type == '2' %}
+                                    <a href="{% url 'staff_home' %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-arrow-left mr-1"></i> Back to Home
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'student_home' %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-arrow-left mr-1"></i> Back to Home
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4" style="min-height: 250px; font-size: 1.05rem; line-height: 1.7; color: #2d3748;">
+                    <div class="notice-body-content">
+                        {{ notice.content|linebreaks }}
+                    </div>
+
+                    {% if notice.attachment %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="font-weight-bold text-dark mb-2">
+                            <i class="fas fa-paperclip text-info mr-1"></i> Attached Resource
+                        </h6>
+                        <div class="d-inline-flex align-items-center bg-light border rounded p-3">
+                            <i class="fas fa-file-alt fa-2x text-primary mr-3"></i>
+                            <div>
+                                <div class="font-weight-bold text-dark">{{ notice.attachment.name|slice:"20:"|default:notice.attachment.name }}</div>
+                                <small class="text-muted">Authenticated download available</small>
+                            </div>
+                            <a href="{% url 'download_notice_attachment' notice.id %}" class="btn btn-primary btn-sm ml-4 font-weight-bold">
+                                <i class="fas fa-download mr-1"></i> Download
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-footer bg-light border-top p-3 d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        {% if notice.scope == 'COLLEGE' %}
+                            Official College Notification · Broadcast Scope: All Users
+                        {% else %}
+                            Class Announcement · Academic Class: {{ notice.academic_class.name }}
+                        {% endif %}
+                    </small>
+
+                    <div>
+                        {% if user.user_type == '1' and notice.scope == 'COLLEGE' %}
+                            <a href="{% url 'admin_edit_notice' notice.id %}" class="btn btn-outline-primary btn-sm mr-1">
+                                <i class="fas fa-edit mr-1"></i> Edit Notice
+                            </a>
+                        {% elif user.user_type == '2' and notice.scope == 'CLASS' and notice.academic_class.staff == user.staff %}
+                            <a href="{% url 'staff_edit_class_notice' notice.id %}" class="btn btn-outline-primary btn-sm mr-1">
+                                <i class="fas fa-edit mr-1"></i> Edit Notice
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

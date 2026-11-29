@@ -1,0 +1,81 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="erpnext-card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-clipboard-check text-primary mr-2"></i>
+                            {% if is_edit %}Edit Assessment{% else %}Create Academic Assessment{% endif %}
+                        </h5>
+                        <p class="text-muted small mb-0 mt-1">Class: <strong>{{ academic_class.name }}</strong> ({{ academic_class.course.name }})</p>
+                    </div>
+                    <a href="{% url 'staff_class_marks_overview' academic_class.id %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to Assessments
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info py-2 px-3 mb-4 small">
+                        <i class="fas fa-info-circle mr-1"></i> Define an assessment (e.g. Mid-Term Exam, Lab Practical, Unit Test) for enrolled students. You can enter or modify marks after saving.
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold text-dark">Assessment Title <span class="text-danger">*</span></label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <small class="text-danger d-block mt-1">{{ form.title.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold text-dark">Assessment Type <span class="text-danger">*</span></label>
+                                {{ form.assessment_type }}
+                                {% if form.assessment_type.errors %}
+                                    <small class="text-danger d-block mt-1">{{ form.assessment_type.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold text-dark">Maximum Marks <span class="text-danger">*</span></label>
+                                {{ form.max_marks }}
+                                {% if form.max_marks.errors %}
+                                    <small class="text-danger d-block mt-1">{{ form.max_marks.errors.0 }}</small>
+                                {% endif %}
+                                <small class="form-text text-muted">Strictly positive value (e.g. 20, 50, 100).</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold text-dark">Assessment Date <span class="text-danger">*</span></label>
+                            {{ form.date }}
+                            {% if form.date.errors %}
+                                <small class="text-danger d-block mt-1">{{ form.date.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'staff_class_marks_overview' academic_class.id %}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary font-weight-bold px-4">
+                                <i class="fas fa-save mr-1"></i> {% if is_edit %}Save Changes{% else %}Create Assessment & Grade{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

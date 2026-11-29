@@ -1,0 +1,467 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Class Header Banner -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; background: linear-gradient(135deg, #4338ca 0%, #3b82f6 100%); color: white;">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start">
+                <div>
+                    <span class="badge badge-light text-primary font-weight-bold px-3 py-1 mb-2" style="font-size: 0.85rem;">
+                        {{ academic_class.course.name }}
+                        {% if academic_class.section %} &bull; Section {{ academic_class.section }}{% endif %}
+                    </span>
+                    <h2 class="font-weight-bold mb-1 text-white">{{ academic_class.name }}</h2>
+                    <p class="mb-0 text-white-50 small">
+                        {% if academic_class.subject %}<i class="fas fa-book mr-1"></i> {{ academic_class.subject.name }} &bull; {% endif %}
+                        <i class="fas fa-calendar-alt mr-1"></i> {{ academic_class.session }}
+                        {% if academic_class.semester %} &bull; {{ academic_class.semester }}{% endif %}
+                        &bull; Faculty: {{ academic_class.staff }}
+                    </p>
+                </div>
+
+                <div class="mt-3 mt-md-0 text-right">
+                    <span class="badge badge-success px-3 py-2 font-weight-bold" style="font-size: 0.9rem;">
+                        <i class="fas fa-check-circle mr-1"></i> Enrolled Student
+                    </span>
+                    <div class="small text-white-50 mt-1">Since {{ enrollment.enrolled_at|date:"M d, Y" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workspace Tabs -->
+    <ul class="nav nav-pills mb-4 bg-white p-2 rounded shadow-sm" id="studentClassTabs" role="tablist" style="border: 1px solid #e5e7eb;">
+        <li class="nav-item">
+            <a class="nav-link active font-weight-bold" id="overview-tab" data-bs-toggle="pill" data-bs-target="#overview" data-toggle="pill" href="#overview" role="tab">
+                <i class="fas fa-stream mr-1"></i> Overview
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link font-weight-bold" id="assignments-tab" data-bs-toggle="pill" data-bs-target="#assignments" data-toggle="pill" href="#assignments" role="tab">
+                <i class="fas fa-tasks mr-1"></i> Assignments <span class="badge badge-primary ml-1">{{ assignments_count }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link font-weight-bold" id="attendance-tab" data-bs-toggle="pill" data-bs-target="#attendance" data-toggle="pill" href="#attendance" role="tab">
+                <i class="fas fa-calendar-check mr-1"></i> Attendance
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link font-weight-bold" id="notices-tab" data-bs-toggle="pill" data-bs-target="#notices" data-toggle="pill" href="#notices" role="tab">
+                <i class="fas fa-bullhorn mr-1"></i> Notices <span class="badge badge-primary ml-1">{{ class_notices_count }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link font-weight-bold" id="marks-tab" data-bs-toggle="pill" data-bs-target="#marks" data-toggle="pill" href="#marks" role="tab">
+                <i class="fas fa-chart-line mr-1"></i> Marks <span class="badge badge-light ml-1 text-muted">Phase 7</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Tab Contents -->
+    <div class="tab-content" id="studentClassTabsContent">
+        
+        <!-- Tab 1: Overview -->
+        <div class="tab-pane fade show active" id="overview" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="erpnext-card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0"><i class="fas fa-info-circle text-primary mr-2"></i>About This Class</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if academic_class.description %}
+                                <p class="text-dark mb-4">{{ academic_class.description|linebreaks }}</p>
+                            {% else %}
+                                <p class="text-muted font-italic mb-4">No specific class description provided by the faculty.</p>
+                            {% endif %}
+
+                            <div class="row">
+                                <div class="col-sm-6 mb-3">
+                                    <small class="text-muted d-block">Course</small>
+                                    <span class="font-weight-bold">{{ academic_class.course.name }}</span>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <small class="text-muted d-block">Faculty In-charge</small>
+                                    <span class="font-weight-bold">{{ academic_class.staff }}</span>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <small class="text-muted d-block">Session</small>
+                                    <span class="font-weight-bold">{{ academic_class.session }}</span>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <small class="text-muted d-block">Classmates</small>
+                                    <span class="font-weight-bold">{{ classmates_count }} Enrolled</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="erpnext-card mb-4">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0"><i class="fas fa-user-tie text-info mr-2"></i>Faculty Details</h6>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="font-weight-bold mb-1">{{ academic_class.staff }}</h6>
+                            <p class="text-muted small mb-2"><i class="fas fa-envelope mr-1"></i> {{ academic_class.staff.admin.email }}</p>
+                            <p class="text-muted small mb-0"><i class="fas fa-university mr-1"></i> Department of {{ academic_class.course.name }}</p>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'student_my_classes' %}" class="btn btn-outline-secondary btn-block">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to My Classes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Assignments -->
+        <div class="tab-pane fade" id="assignments" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="font-weight-bold mb-1"><i class="fas fa-tasks text-primary mr-2"></i>Class Coursework & Assignments</h5>
+                    <p class="text-muted small mb-0">Review coursework instructions, download materials, and submit your deliverables.</p>
+                </div>
+            </div>
+
+            {% if assignments_data %}
+                <div class="row">
+                    {% for item in assignments_data %}
+                        <div class="col-12 mb-3">
+                            <div class="erpnext-card hover-shadow transition-all border">
+                                <div class="card-body p-4">
+                                    <div class="row align-items-center">
+                                        <div class="col-lg-7 col-md-12 mb-3 mb-lg-0">
+                                            <div class="d-flex align-items-start">
+                                                <div class="rounded p-3 bg-light text-primary mr-3 text-center" style="min-width: 54px;">
+                                                    <i class="fas fa-clipboard-list fa-2x"></i>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-weight-bold mb-1 text-dark">{{ item.assignment.title }}</h5>
+                                                    <p class="text-muted small mb-2 text-truncate" style="max-width: 500px;">
+                                                        {{ item.assignment.description|truncatewords:20 }}
+                                                    </p>
+                                                    <div class="d-flex flex-wrap align-items-center small text-muted">
+                                                        <span class="mr-3"><i class="far fa-calendar-alt mr-1"></i> Posted {{ item.assignment.created_at|date:"M d, Y" }}</span>
+                                                        <span class="mr-3 font-weight-bold {% if item.is_past_due %}text-danger{% else %}text-info{% endif %}">
+                                                            <i class="fas fa-clock mr-1"></i> Due {{ item.assignment.due_date|date:"M d, Y, h:i A" }}
+                                                        </span>
+                                                        {% if item.assignment.attachment %}
+                                                            <a href="{% url 'download_assignment_resource' item.assignment.id %}" class="badge badge-light border text-primary" target="_blank">
+                                                                <i class="fas fa-paperclip mr-1"></i> Reference File
+                                                            </a>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-2 col-md-6 mb-3 mb-lg-0 text-lg-center">
+                                            {% if item.status_code == 'APPROVED' %}
+                                                <span class="badge badge-success px-3 py-2 font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Approved</span>
+                                            {% elif item.status_code == 'REVIEWED' %}
+                                                <span class="badge badge-info px-3 py-2 font-weight-bold"><i class="fas fa-check mr-1"></i> Reviewed</span>
+                                            {% elif item.status_code == 'SUBMITTED' %}
+                                                <span class="badge badge-success px-3 py-2 font-weight-bold"><i class="fas fa-arrow-circle-up mr-1"></i> Handed In</span>
+                                            {% elif item.status_code == 'REVISION_REQUESTED' %}
+                                                <span class="badge badge-warning text-dark px-3 py-2 font-weight-bold"><i class="fas fa-exclamation-circle mr-1"></i> Needs Revision</span>
+                                            {% elif item.status_code == 'OVERDUE' %}
+                                                <span class="badge badge-danger px-3 py-2 font-weight-bold"><i class="fas fa-times-circle mr-1"></i> Overdue</span>
+                                            {% else %}
+                                                <span class="badge badge-secondary px-3 py-2 font-weight-bold"><i class="far fa-clock mr-1"></i> Not Submitted</span>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-6 text-lg-right">
+                                            <a href="{% url 'student_view_assignment' item.assignment.id %}" class="btn btn-primary font-weight-bold px-3">
+                                                {% if item.submission %}
+                                                    <i class="fas fa-eye mr-1"></i> View Submission
+                                                {% else %}
+                                                    <i class="fas fa-file-upload mr-1"></i> View & Submit
+                                                {% endif %}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="erpnext-card text-center p-5 border">
+                    <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                    <h5 class="font-weight-bold">No Coursework Assigned Yet</h5>
+                    <p class="text-muted mx-auto mb-0" style="max-width: 480px;">
+                        When your faculty assigns homework, lab projects, or coursework for this class, it will appear here.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab 3: Attendance (Phase 5 — Active) -->
+        <div class="tab-pane fade" id="attendance" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="font-weight-bold mb-1"><i class="fas fa-calendar-check text-success mr-2"></i>My Attendance</h5>
+                    <p class="text-muted small mb-0">Your attendance record for this class.</p>
+                </div>
+                <a href="{% url 'student_class_attendance' academic_class.id %}" class="btn btn-outline-success font-weight-bold">
+                    <i class="fas fa-list-alt mr-1"></i> View Full History
+                </a>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="erpnext-card text-center border h-100">
+                        <div class="card-body py-3">
+                            <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
+                            <h4 class="font-weight-bold text-primary mb-0">{{ att_total }}</h4>
+                            <small class="text-muted text-uppercase font-weight-bold">Total Classes</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="erpnext-card text-center border h-100">
+                        <div class="card-body py-3">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h4 class="font-weight-bold text-success mb-0">{{ att_present }}</h4>
+                            <small class="text-muted text-uppercase font-weight-bold">Present</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="erpnext-card text-center border h-100">
+                        <div class="card-body py-3">
+                            <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                            <h4 class="font-weight-bold text-danger mb-0">{{ att_absent }}</h4>
+                            <small class="text-muted text-uppercase font-weight-bold">Absent</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="erpnext-card text-center border h-100">
+                        <div class="card-body py-3">
+                            <i class="fas fa-percentage fa-2x mb-2 {% if att_percent >= 75 %}text-success{% elif att_percent >= 50 %}text-warning{% else %}text-danger{% endif %}"></i>
+                            <h4 class="font-weight-bold mb-0 {% if att_percent >= 75 %}text-success{% elif att_percent >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ att_percent }}%
+                            </h4>
+                            <small class="text-muted text-uppercase font-weight-bold">Attendance</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if att_total > 0 %}
+            <div class="progress mb-3" style="height: 8px; border-radius: 4px;">
+                <div class="progress-bar bg-success" role="progressbar"
+                     style="width: {{ att_percent }}%;"
+                     aria-valuenow="{{ att_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            {% else %}
+            <div class="alert alert-light border text-center">
+                <i class="fas fa-info-circle text-muted mr-1"></i>
+                No attendance records yet. Your faculty will start recording attendance soon.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab 4: Notices -->
+        <div class="tab-pane fade" id="notices" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="font-weight-bold mb-1"><i class="fas fa-bullhorn text-warning mr-2"></i>Class Notices & Announcements</h5>
+                    <p class="text-muted small mb-0">Official updates, lecture notes, and reminders published by your instructor.</p>
+                </div>
+            </div>
+
+            {% if class_notices %}
+                <div class="row">
+                    {% for notice in class_notices %}
+                        <div class="col-12 mb-3">
+                            <div class="erpnext-card hover-shadow transition-all border">
+                                <div class="card-body p-4">
+                                    <div class="row align-items-center">
+                                        <div class="col-lg-9 col-md-12 mb-3 mb-lg-0">
+                                            <div class="d-flex align-items-start">
+                                                <div class="rounded p-3 bg-light text-warning mr-3 text-center" style="min-width: 54px;">
+                                                    {% if notice.is_pinned %}
+                                                        <i class="fas fa-thumbtack fa-2x"></i>
+                                                    {% else %}
+                                                        <i class="fas fa-bullhorn fa-2x"></i>
+                                                    {% endif %}
+                                                </div>
+                                                <div>
+                                                    <div class="d-flex align-items-center flex-wrap mb-1">
+                                                        {% if notice.is_pinned %}
+                                                            <span class="badge badge-warning text-dark mr-2 font-weight-bold">
+                                                                <i class="fas fa-thumbtack mr-1"></i>PINNED
+                                                            </span>
+                                                        {% endif %}
+                                                        <h5 class="font-weight-bold mb-0 text-dark">
+                                                            <a href="{% url 'view_notice_detail' notice.id %}" class="text-dark">
+                                                                {{ notice.title }}
+                                                            </a>
+                                                        </h5>
+                                                    </div>
+                                                    <p class="text-muted small mb-2 text-truncate" style="max-width: 580px;">
+                                                        {{ notice.content|truncatewords:25 }}
+                                                    </p>
+                                                    <div class="d-flex flex-wrap align-items-center small text-muted">
+                                                        <span class="mr-3">
+                                                            <i class="fas fa-user-tie mr-1 text-primary"></i> {{ notice.created_by.get_full_name|default:notice.created_by.email }}
+                                                        </span>
+                                                        <span class="mr-3">
+                                                            <i class="far fa-calendar-alt mr-1"></i> Posted {{ notice.created_at|date:"M d, Y · h:i A" }}
+                                                        </span>
+                                                        {% if notice.attachment %}
+                                                            <a href="{% url 'download_notice_attachment' notice.id %}" class="badge badge-info p-1 mr-2 text-decoration-none">
+                                                                <i class="fas fa-paperclip mr-1"></i> Attachment Available
+                                                            </a>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-12 text-lg-right">
+                                            <a href="{% url 'view_notice_detail' notice.id %}" class="btn btn-outline-primary btn-sm px-3 font-weight-bold">
+                                                <i class="fas fa-eye mr-1"></i> View Notice
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="erpnext-card text-center p-5">
+                    <i class="fas fa-bullhorn fa-3x text-muted mb-3"></i>
+                    <h5 class="font-weight-bold text-muted">No Notices Posted Yet</h5>
+                    <p class="text-muted mx-auto" style="max-width: 500px;">
+                        Your instructor has not posted any announcements or updates for this class yet.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab 5: Marks & Gradebook (Phase 7) -->
+        <div class="tab-pane fade" id="marks" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="font-weight-bold text-dark mb-0">My Marks & Evaluation</h5>
+                    <small class="text-muted">View your assessment scores, examination results, and faculty feedback.</small>
+                </div>
+                <div>
+                    <a href="{% url 'student_class_marks' academic_class.id %}" class="btn btn-outline-primary btn-sm font-weight-bold">
+                        <i class="fas fa-award mr-1"></i> Full Grade Report
+                    </a>
+                </div>
+            </div>
+
+            {% if class_marks_data %}
+                <div class="row mb-3">
+                    <div class="col-md-4 mb-2 mb-md-0">
+                        <div class="erpnext-card p-3 text-center border">
+                            <span class="text-muted small text-uppercase font-weight-bold d-block mb-1">Overall Weighted Grade</span>
+                            <span class="h4 font-weight-bold {% if overall_marks_percentage %}{% if overall_marks_percentage >= 75 %}text-success{% elif overall_marks_percentage >= 40 %}text-info{% else %}text-danger{% endif %}{% else %}text-muted{% endif %} mb-0">
+                                {% if overall_marks_percentage is not None %}{{ overall_marks_percentage }}%{% else %}—{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-2 mb-md-0">
+                        <div class="erpnext-card p-3 text-center border">
+                            <span class="text-muted small text-uppercase font-weight-bold d-block mb-1">Total Marks</span>
+                            <span class="h4 font-weight-bold text-dark mb-0">
+                                {{ total_obtained }} <small class="text-muted">/ {{ total_max }}</small>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="erpnext-card p-3 text-center border">
+                            <span class="text-muted small text-uppercase font-weight-bold d-block mb-1">Graded Assessments</span>
+                            <span class="h4 font-weight-bold text-info mb-0">
+                                {{ graded_marks_count }} <small class="text-muted">/ {{ class_marks_count }}</small>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="erpnext-card shadow-sm mb-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th>Assessment Title</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th class="text-center">Score / Max</th>
+                                    <th class="text-center">Percentage</th>
+                                    <th>Feedback</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in class_marks_data %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            <strong class="text-dark">{{ item.assessment.title }}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-secondary">
+                                                {{ item.assessment.get_assessment_type_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-muted small">
+                                            {{ item.assessment.date|date:"M d, Y" }}
+                                        </td>
+                                        <td class="text-center font-weight-bold">
+                                            {% if item.is_graded %}
+                                                <span class="text-dark">{{ item.marks_obtained }}</span>
+                                                <span class="text-muted small">/ {{ item.max_marks }}</span>
+                                            {% else %}
+                                                <span class="text-muted">— / {{ item.max_marks }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            {% if item.percentage is not None %}
+                                                <span class="font-weight-bold {% if item.percentage >= 75 %}text-success{% elif item.percentage >= 40 %}text-info{% else %}text-danger{% endif %}">
+                                                    {{ item.percentage }}%
+                                                </span>
+                                            {% else %}
+                                                <span class="badge badge-light border text-muted">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if item.remarks %}
+                                                <span class="text-dark small"><i class="far fa-comment-dots text-primary mr-1"></i>{{ item.remarks }}</span>
+                                            {% else %}
+                                                <span class="text-muted small">—</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="erpnext-card text-center p-5">
+                    <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                    <h5 class="font-weight-bold text-muted">No Assessments Recorded Yet</h5>
+                    <p class="text-muted mx-auto" style="max-width: 450px;">
+                        Your instructor has not published any assessments or test marks for this class yet. When marks are published, they will appear here.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,160 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="font-weight-bold text-dark mb-1">
+                <i class="fas fa-award text-primary mr-2"></i>My Marks & Academic Performance
+            </h4>
+            <p class="text-muted mb-0">
+                Class: <strong class="text-dark">{{ academic_class.name }}</strong> | Instructor: {{ academic_class.staff.admin.first_name }} {{ academic_class.staff.admin.last_name }} | Course: {{ academic_class.course.name }}
+            </p>
+        </div>
+        <div>
+            <a href="{% url 'student_class_workspace' academic_class.id %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left mr-1"></i> Back to Workspace
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Statistics Header Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="erpnext-card p-3 d-flex align-items-center">
+                <div class="rounded-circle p-3 mr-3 {% if overall_percentage %}{% if overall_percentage >= 75 %}text-success{% elif overall_percentage >= 40 %}text-info{% else %}text-danger{% endif %}{% else %}text-muted{% endif %}"
+                     style="background-color: rgba(0, 123, 255, 0.1); width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-percentage fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-weight-bold mb-0 {% if overall_percentage %}{% if overall_percentage >= 75 %}text-success{% elif overall_percentage >= 40 %}text-info{% else %}text-danger{% endif %}{% else %}text-muted{% endif %}">
+                        {% if overall_percentage is not None %}{{ overall_percentage }}%{% else %}—{% endif %}
+                    </h3>
+                    <span class="text-muted small text-uppercase font-weight-bold">Overall Weighted Grade</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="erpnext-card p-3 d-flex align-items-center">
+                <div class="rounded-circle p-3 mr-3 text-primary" style="background-color: rgba(40, 167, 69, 0.1); width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-check-circle fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-weight-bold mb-0 text-dark">
+                        {{ total_obtained }} <span class="text-muted" style="font-size: 16px;">/ {{ total_max }}</span>
+                    </h3>
+                    <span class="text-muted small text-uppercase font-weight-bold">Total Marks Obtained</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="erpnext-card p-3 d-flex align-items-center">
+                <div class="rounded-circle p-3 mr-3 text-info" style="background-color: rgba(23, 162, 184, 0.1); width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-clipboard-list fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-weight-bold mb-0 text-dark">
+                        {{ graded_count }} <span class="text-muted" style="font-size: 16px;">/ {{ total_assessments }}</span>
+                    </h3>
+                    <span class="text-muted small text-uppercase font-weight-bold">Assessments Evaluated</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marks Detail Table -->
+    <div class="erpnext-card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-table text-primary mr-2"></i>Assessment Score Sheet
+            </h5>
+            <span class="badge badge-light border text-muted">Read-Only Gradebook</span>
+        </div>
+        <div class="card-body p-0">
+            {% if marks_data %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Assessment</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th class="text-center">Score / Maximum</th>
+                                <th class="text-center">Percentage</th>
+                                <th>Instructor Remarks</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in marks_data %}
+                                <tr>
+                                    <td class="align-middle">{{ forloop.counter }}</td>
+                                    <td class="align-middle">
+                                        <strong class="text-dark">{{ item.assessment.title }}</strong>
+                                    </td>
+                                    <td class="align-middle">
+                                        <span class="badge badge-secondary">
+                                            {{ item.assessment.get_assessment_type_display }}
+                                        </span>
+                                    </td>
+                                    <td class="align-middle text-muted small">
+                                        {{ item.assessment.date|date:"M d, Y" }}
+                                    </td>
+                                    <td class="align-middle text-center font-weight-bold">
+                                        {% if item.is_graded %}
+                                            <span class="text-dark">{{ item.marks_obtained }}</span>
+                                            <span class="text-muted small">/ {{ item.max_marks }}</span>
+                                        {% else %}
+                                            <span class="text-muted">— / {{ item.max_marks }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="align-middle text-center">
+                                        {% if item.percentage is not None %}
+                                            <span class="font-weight-bold {% if item.percentage >= 75 %}text-success{% elif item.percentage >= 40 %}text-info{% else %}text-danger{% endif %}">
+                                                {{ item.percentage }}%
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted small">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="align-middle">
+                                        {% if item.remarks %}
+                                            <span class="text-dark small"><i class="far fa-comment-dots text-primary mr-1"></i>{{ item.remarks }}</span>
+                                        {% else %}
+                                            <span class="text-muted small">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="align-middle text-center">
+                                        {% if item.is_graded %}
+                                            <span class="badge badge-success">
+                                                <i class="fas fa-check mr-1"></i>Graded
+                                            </span>
+                                        {% else %}
+                                            <span class="badge badge-light border text-muted">
+                                                <i class="fas fa-clock mr-1"></i>Not Yet Graded
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center p-5">
+                    <i class="fas fa-award fa-3x text-muted mb-3"></i>
+                    <h5 class="font-weight-bold text-muted">No Assessments Recorded Yet</h5>
+                    <p class="text-muted mx-auto" style="max-width: 450px;">
+                        Your instructor has not published any assessments or examination marks for <strong>{{ academic_class.name }}</strong> yet. Marks will appear here once entered.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

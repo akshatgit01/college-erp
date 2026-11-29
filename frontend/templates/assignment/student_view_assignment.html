@@ -1,0 +1,199 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <div class="mb-3">
+        <a href="{% url 'student_class_workspace' academic_class.id %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left mr-1"></i> Back to {{ academic_class.name }}
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Left Column: Assignment Details & Instructions -->
+        <div class="col-lg-8 mb-4">
+            <div class="erpnext-card shadow-sm h-100">
+                <div class="card-header border-bottom py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge badge-light border text-muted font-weight-bold mb-1">{{ academic_class.course.name }}</span>
+                            <h3 class="font-weight-bold text-dark mb-0">{{ assignment.title }}</h3>
+                        </div>
+                        {% if is_past_due %}
+                            <span class="badge badge-danger px-3 py-2 font-weight-bold"><i class="fas fa-times-circle mr-1"></i> Deadline Passed</span>
+                        {% else %}
+                            <span class="badge badge-success px-3 py-2 font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Open for Submission</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row mb-4 pb-3 border-bottom">
+                        <div class="col-sm-6 mb-2 mb-sm-0">
+                            <small class="text-muted d-block">Faculty In-charge</small>
+                            <span class="font-weight-bold text-dark"><i class="fas fa-user-tie text-primary mr-1"></i> {{ assignment.created_by }}</span>
+                        </div>
+                        <div class="col-sm-6 text-sm-right">
+                            <small class="text-muted d-block">Submission Deadline</small>
+                            <span class="font-weight-bold {% if is_past_due %}text-danger{% else %}text-info{% endif %}">
+                                <i class="fas fa-clock mr-1"></i> {{ assignment.due_date|date:"M d, Y, h:i A" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <h5 class="font-weight-bold text-dark mb-3"><i class="fas fa-align-left text-primary mr-2"></i>Instructions</h5>
+                    <div class="text-dark mb-4 lead-sm" style="white-space: pre-wrap; line-height: 1.7;">
+                        {{ assignment.description }}
+                    </div>
+
+                    {% if assignment.attachment %}
+                        <div class="border rounded p-3 bg-light mt-4">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded p-2 bg-white border mr-3 text-primary">
+                                        <i class="fas fa-paperclip fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="font-weight-bold mb-0 text-dark">Reference Material / Attachment</h6>
+                                        <small class="text-muted">Provided by faculty for this assignment</small>
+                                    </div>
+                                </div>
+                                <a href="{% url 'download_assignment_resource' assignment.id %}" class="btn btn-primary btn-sm font-weight-bold px-3" target="_blank">
+                                    <i class="fas fa-download mr-1"></i> Download File
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Student "Your Work" / Hand In Box -->
+        <div class="col-lg-4 mb-4">
+            <div class="erpnext-card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center py-3">
+                    <h5 class="card-title mb-0"><i class="fas fa-tasks text-primary mr-2"></i>Your Work</h5>
+                    {% if submission %}
+                        {% if submission.status == 'APPROVED' %}
+                            <span class="badge badge-success font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Approved</span>
+                        {% elif submission.status == 'REVIEWED' %}
+                            <span class="badge badge-info font-weight-bold"><i class="fas fa-check mr-1"></i> Reviewed</span>
+                        {% elif submission.status == 'REVISION_REQUESTED' %}
+                            <span class="badge badge-warning text-dark font-weight-bold"><i class="fas fa-exclamation-circle mr-1"></i> Needs Revision</span>
+                        {% else %}
+                            <span class="badge badge-success font-weight-bold"><i class="fas fa-arrow-circle-up mr-1"></i> Handed In</span>
+                        {% endif %}
+                    {% elif is_past_due %}
+                        <span class="badge badge-danger font-weight-bold"><i class="fas fa-times mr-1"></i> Missing / Overdue</span>
+                    {% else %}
+                        <span class="badge badge-secondary font-weight-bold"><i class="far fa-clock mr-1"></i> Assigned</span>
+                    {% endif %}
+                </div>
+
+                <div class="card-body p-4">
+                    {% if submission %}
+                        <!-- Existing Submission Summary -->
+                        <div class="mb-4">
+                            <div class="small text-muted mb-2">
+                                <span><i class="fas fa-calendar-check mr-1"></i> Submitted: {{ submission.submitted_at|date:"M d, Y, h:i A" }}</span>
+                                {% if submission.updated_at != submission.submitted_at %}
+                                    <span class="d-block text-info"><i class="fas fa-history mr-1"></i> Updated: {{ submission.updated_at|date:"M d, Y, h:i A" }}</span>
+                                {% endif %}
+                            </div>
+
+                            {% if submission.submission_file %}
+                                <div class="border rounded p-2 mb-2 d-flex align-items-center justify-content-between bg-light">
+                                    <div class="text-truncate mr-2" style="max-width: 190px;">
+                                        <i class="fas fa-file text-primary mr-1"></i>
+                                        <small class="font-weight-bold text-dark">{{ submission.submission_file.name }}</small>
+                                    </div>
+                                    <a href="{% url 'student_download_submission_file' submission.id %}" class="btn btn-outline-primary btn-sm py-0 px-2" title="Download your file">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                </div>
+                            {% endif %}
+
+                            {% if submission.submission_text %}
+                                <div class="border rounded p-2 bg-light text-dark small mb-3" style="max-height: 120px; overflow-y: auto;">
+                                    <strong>Your Response:</strong><br>
+                                    {{ submission.submission_text }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Faculty Feedback Display -->
+                        {% if submission.faculty_feedback %}
+                            <div class="alert alert-info py-2 px-3 mb-4 rounded">
+                                <h6 class="font-weight-bold mb-1"><i class="fas fa-comment-dots mr-1"></i>Faculty Feedback:</h6>
+                                <p class="small mb-0">{{ submission.faculty_feedback|linebreaksbr }}</p>
+                                {% if submission.reviewed_at %}
+                                    <small class="text-muted d-block mt-1 font-italic">Reviewed: {{ submission.reviewed_at|date:"M d, Y, h:i A" }}</small>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if is_past_due %}
+                        <div class="alert alert-danger py-3 text-center mb-0">
+                            <i class="fas fa-lock fa-2x mb-2 text-danger"></i>
+                            <h6 class="font-weight-bold mb-1">Submissions Closed</h6>
+                            <p class="small mb-0">The deadline for this assignment has expired. New submissions and updates are no longer accepted.</p>
+                        </div>
+                    {% else %}
+                        <!-- Submission / Resubmission Form -->
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+
+                            <h6 class="font-weight-bold text-dark mb-2">
+                                {% if submission %}
+                                    <i class="fas fa-edit text-primary mr-1"></i> Resubmit / Update Work
+                                {% else %}
+                                    <i class="fas fa-upload text-primary mr-1"></i> Submit Your Work
+                                {% endif %}
+                            </h6>
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger py-2 small mb-3">
+                                    {{ form.non_field_errors.0 }}
+                                </div>
+                            {% endif %}
+
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold small text-dark">Written Response / Notes</label>
+                                {{ form.submission_text }}
+                                {% if form.submission_text.errors %}
+                                    <small class="text-danger d-block mt-1">{{ form.submission_text.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold small text-dark">
+                                    {% if submission and submission.submission_file %}
+                                        Replace Uploaded File
+                                    {% else %}
+                                        Attach File / Document
+                                    {% endif %}
+                                </label>
+                                {{ form.submission_file }}
+                                {% if form.submission_file.errors %}
+                                    <small class="text-danger d-block mt-1">{{ form.submission_file.errors.0 }}</small>
+                                {% endif %}
+                                <small class="form-text text-muted">Max size: 10MB. Allowed: PDF, DOCX, ZIP, PY, etc.</small>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block font-weight-bold py-2 shadow-sm">
+                                {% if submission %}
+                                    <i class="fas fa-redo mr-1"></i> Update Submission
+                                {% else %}
+                                    <i class="fas fa-check-circle mr-1"></i> Hand In Assignment
+                                {% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

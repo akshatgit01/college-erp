@@ -1,0 +1,82 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="font-weight-bold mb-1"><i class="fas fa-chalkboard text-primary mr-2"></i>My Enrolled Classes</h4>
+            <p class="text-muted small mb-0">Browse and access your enrolled academic class workspaces.</p>
+        </div>
+        <a href="{% url 'student_join_class' %}" class="btn btn-primary">
+            <i class="fas fa-plus mr-1"></i> Join Class
+        </a>
+    </div>
+
+    {% if enrollments %}
+        <div class="row">
+            {% for enr in enrollments %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm border-0" style="border-radius: 12px; overflow: hidden; border-top: 5px solid #4f46e5 !important;">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge badge-light text-primary font-weight-bold px-2 py-1" style="font-size: 0.8rem; background-color: #eef0ff;">
+                                    {{ enr.academic_class.course.name }}
+                                </span>
+                                {% if enr.academic_class.section %}
+                                    <span class="badge badge-secondary px-2 py-1">Sec: {{ enr.academic_class.section }}</span>
+                                {% endif %}
+                            </div>
+
+                            <h5 class="card-title font-weight-bold mb-1 text-dark">
+                                <a href="{% url 'student_class_workspace' enr.academic_class.id %}" class="text-dark text-decoration-none">
+                                    {{ enr.academic_class.name }}
+                                </a>
+                            </h5>
+
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-user-tie mr-1"></i> Faculty: {{ enr.academic_class.staff }}
+                            </p>
+
+                            <p class="text-muted small mb-3">
+                                {% if enr.academic_class.subject %}<i class="fas fa-book mr-1"></i> {{ enr.academic_class.subject.name }} &bull; {% endif %}
+                                <i class="fas fa-calendar-alt mr-1"></i> {{ enr.academic_class.session }}
+                                {% if enr.academic_class.semester %}&bull; {{ enr.academic_class.semester }}{% endif %}
+                            </p>
+
+                            {% if enr.academic_class.description %}
+                                <p class="card-text text-secondary small mb-3" style="flex-grow: 1;">
+                                    {{ enr.academic_class.description|truncatewords:16 }}
+                                </p>
+                            {% else %}
+                                <div style="flex-grow: 1;"></div>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="small text-muted">
+                                    <i class="fas fa-clock mr-1"></i> Joined: {{ enr.enrolled_at|date:"M d, Y" }}
+                                </span>
+                                <a href="{% url 'student_class_workspace' enr.academic_class.id %}" class="btn btn-primary btn-sm px-3">
+                                    Open Workspace <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="erpnext-card p-5 text-center shadow-sm">
+            <div class="py-4">
+                <i class="fas fa-graduation-cap fa-4x text-muted mb-3"></i>
+                <h5 class="font-weight-bold">No Classes Joined Yet</h5>
+                <p class="text-muted mb-4">You have not enrolled in any academic classes yet. Obtain a join code from your teacher and join your class to access materials and assignments.</p>
+                <a href="{% url 'student_join_class' %}" class="btn btn-primary px-4">
+                    <i class="fas fa-sign-in-alt mr-1"></i> Join a Class
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock content %}

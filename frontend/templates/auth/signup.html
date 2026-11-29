@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>College ERP - Create Account</title>
+    <link rel="shortcut icon" href="{% static 'image/favicon1.ico' %}">
+    <link rel="stylesheet" href="{% static 'dist/css/erpnext-style.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome-free/css/all.min.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'dist/css/auth-3d.css' %}">
+    <style>
+        .auth-card.signup-card { max-height: 92vh; overflow-y: auto; }
+    </style>
+</head>
+
+<body class="auth-body">
+    <canvas id="bg3d" aria-hidden="true"></canvas>
+
+    <div class="auth-shell">
+        <section class="auth-hero">
+            <div class="brand"><a href="{% url 'landing' %}" style="color:inherit;text-decoration:none"><i class="fas fa-graduation-cap"></i> College ERP</a></div>
+            <h1>Begin your <span>campus journey</span> today.</h1>
+            <p>Create your account to access classes, attendance, results and notices in one place.</p>
+            <div class="chips">
+                <span class="chip"><i class="fas fa-bolt"></i> Quick setup</span>
+                <span class="chip"><i class="fas fa-lock"></i> Secure</span>
+            </div>
+        </section>
+
+        <section class="auth-stage">
+            <div class="auth-card signup-card">
+                <h2 class="card-title">Create account</h2>
+                <p class="card-sub">Fill in your details to get started.</p>
+
+                {% if messages %}
+                {% for message in messages %}
+                {% if message.tags == 'error' %}
+                <div class="alert alert-danger">{{ message }}</div>
+                {% endif %}
+                {% endfor %}
+                {% endif %}
+
+                <form action="{% url 'signup' %}" method="post" class="login-form">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="first_name" class="form-label">First Name</label>
+                        <input type="text" id="first_name" name="first_name" class="form-control"
+                            value="{{ form_data.first_name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="last_name" class="form-label">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" class="form-control"
+                            value="{{ form_data.last_name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label"><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="email" name="email" class="form-control"
+                            value="{{ form_data.email }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender" class="form-label">Gender</label>
+                        <select id="gender" name="gender" class="form-control" required>
+                            <option value="M" {% if form_data.gender == 'M' %}selected{% endif %}>Male</option>
+                            <option value="F" {% if form_data.gender == 'F' %}selected{% endif %}>Female</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="user_type" class="form-label">Register as</label>
+                        <select id="user_type" name="user_type" class="form-control" required>
+                            <option value="3" {% if form_data.user_type != '2' %}selected{% endif %}>Student</option>
+                            <option value="2" {% if form_data.user_type == '2' %}selected{% endif %}>Staff</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea id="address" name="address" class="form-control" rows="2">{{ form_data.address }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label"><i class="fas fa-lock"></i> Password</label>
+                        <div class="input-group">
+                            <input type="password" id="password" name="password" class="form-control"
+                                minlength="8" required>
+                            <button type="button" class="btn btn-outline-secondary password-toggle"
+                                data-target="password" aria-label="Show password"><i class="fas fa-eye"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm_password" class="form-label"><i class="fas fa-lock"></i> Confirm Password</label>
+                        <div class="input-group">
+                            <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+                                minlength="8" required>
+                            <button type="button" class="btn btn-outline-secondary password-toggle"
+                                data-target="confirm_password" aria-label="Show password"><i class="fas fa-eye"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        Already have an account? <a href="{% url 'login_page' %}">Sign in</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="{% static 'dist/js/password-toggle.js' %}"></script>
+    <script src="{% static 'dist/js/auth-3d.js' %}"></script>
+</body>
+
+</html>

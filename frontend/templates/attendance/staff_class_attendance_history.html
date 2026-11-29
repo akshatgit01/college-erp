@@ -1,0 +1,108 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Header -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: white;">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center">
+                <div>
+                    <span class="badge badge-light text-primary font-weight-bold px-3 py-1 mb-2" style="font-size: 0.85rem;">
+                        {{ academic_class.course.name }}
+                    </span>
+                    <h3 class="font-weight-bold mb-1 text-white">
+                        <i class="fas fa-history mr-2"></i>Attendance History
+                    </h3>
+                    <p class="mb-0 text-white-50 small">{{ academic_class.name }} &bull; {{ total_sessions }} Session{{ total_sessions|pluralize }}</p>
+                </div>
+                <div>
+                    <a href="{% url 'staff_class_take_attendance' academic_class.id %}" class="btn btn-success btn-sm font-weight-bold mr-2">
+                        <i class="fas fa-plus-circle mr-1"></i> Take Attendance
+                    </a>
+                    <a href="{% url 'staff_class_workspace' academic_class.id %}" class="btn btn-light btn-sm font-weight-bold">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to Workspace
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="erpnext-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="fas fa-table text-primary mr-2"></i>All Attendance Sessions</h5>
+            <span class="badge badge-primary">{{ total_sessions }} Total</span>
+        </div>
+        <div class="card-body p-0">
+            {% if history_data %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Date</th>
+                            <th class="text-center">Present</th>
+                            <th class="text-center">Absent</th>
+                            <th class="text-center">Total</th>
+                            <th class="text-center">Attendance %</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in history_data %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td class="font-weight-bold">
+                                <i class="far fa-calendar-alt text-muted mr-1"></i>
+                                {{ item.attendance.date|date:"M d, Y" }}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge badge-success px-3 py-1 font-weight-bold">{{ item.present }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge badge-danger px-3 py-1 font-weight-bold">{{ item.absent }}</span>
+                            </td>
+                            <td class="text-center font-weight-bold">{{ item.total }}</td>
+                            <td class="text-center">
+                                {% if item.total > 0 %}
+                                    {% widthratio item.present item.total 100 as pct %}
+                                    <div class="progress" style="height: 20px; min-width: 100px;">
+                                        <div class="progress-bar bg-success" role="progressbar" 
+                                             style="width: {% widthratio item.present item.total 100 %}%;" 
+                                             aria-valuenow="{% widthratio item.present item.total 100 %}" 
+                                             aria-valuemin="0" aria-valuemax="100">
+                                            {% widthratio item.present item.total 100 %}%
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <a href="{% url 'staff_class_edit_attendance' academic_class.id item.attendance.id %}" class="btn btn-outline-primary btn-sm font-weight-bold">
+                                    <i class="fas fa-edit mr-1"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h5 class="font-weight-bold">No Attendance Recorded Yet</h5>
+                <p class="text-muted mx-auto" style="max-width: 450px;">
+                    Take your first roll-call to start tracking attendance for this class.
+                </p>
+                <a href="{% url 'staff_class_take_attendance' academic_class.id %}" class="btn btn-success font-weight-bold px-4">
+                    <i class="fas fa-plus-circle mr-1"></i> Take Attendance Now
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

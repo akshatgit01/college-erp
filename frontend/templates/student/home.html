@@ -1,0 +1,725 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{page_title}}{% endblock page_title %}
+{% block page_header %}{% endblock page_header %}
+{% block content %}
+<div class="page-container">
+
+    <!-- Hero -->
+    <section class="sd-hero">
+        <div class="sd-hero-text">
+            <h2>Welcome back, {{ request.user.first_name|default:request.user.username }}!</h2>
+            <p>Here's what's happening with your academic journey today.</p>
+            <div class="sd-chips">
+                <span class="sd-chip sd-chip-dark"><i class="far fa-calendar-alt"></i> {% now "D, d M Y" %}</span>
+                <span class="sd-chip"><i class="fas fa-graduation-cap"></i> {{ student.course.name|default:"Enrolled Student" }}</span>
+                {% if student.session %}<span class="sd-chip"><i class="far fa-clock"></i> {{ student.session }}</span>{% endif %}
+            </div>
+        </div>
+
+        <!-- Illustration: graduation cap on books with floating glass cards -->
+        <svg class="sd-hero-art" viewBox="0 0 430 230" aria-hidden="true">
+            <defs>
+                <linearGradient id="hgNavy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a8f"/><stop offset="1" stop-color="#18215e"/></linearGradient>
+                <linearGradient id="hgBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f6bff"/><stop offset="1" stop-color="#2a43d6"/></linearGradient>
+                <linearGradient id="hgCap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3570"/><stop offset="1" stop-color="#0f1638"/></linearGradient>
+                <linearGradient id="hgGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#dfe4ff" stop-opacity=".45"/></linearGradient>
+                <linearGradient id="hgGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc24a"/><stop offset="1" stop-color="#f08c00"/></linearGradient>
+            </defs>
+            <!-- glass cards -->
+            <g class="sd-float">
+                <rect x="40" y="40" width="74" height="58" rx="12" fill="url(#hgGlass)" stroke="#fff" stroke-opacity=".9"/>
+                <rect x="52" y="54" width="44" height="6" rx="3" fill="#b9c3ff"/><rect x="52" y="66" width="34" height="6" rx="3" fill="#cdd4ff"/><rect x="52" y="78" width="40" height="6" rx="3" fill="#cdd4ff"/>
+            </g>
+            <g class="sd-float sd-float-2">
+                <rect x="358" y="34" width="52" height="62" rx="12" fill="url(#hgGlass)" stroke="#fff" stroke-opacity=".9"/>
+                <rect x="368" y="48" width="32" height="5" rx="2.5" fill="#b9c3ff"/><rect x="368" y="59" width="26" height="5" rx="2.5" fill="#cdd4ff"/><rect x="368" y="70" width="30" height="5" rx="2.5" fill="#cdd4ff"/>
+            </g>
+            <g class="sd-float sd-float-2"><rect x="372" y="128" width="44" height="34" rx="9" fill="url(#hgGlass)" stroke="#fff"/><rect x="381" y="139" width="26" height="4" rx="2" fill="#b9c3ff"/><rect x="381" y="148" width="18" height="4" rx="2" fill="#cdd4ff"/></g>
+            <!-- platform -->
+            <ellipse cx="240" cy="214" rx="170" ry="16" fill="#c9d0ff" opacity=".55"/>
+            <!-- books -->
+            <rect x="128" y="174" width="226" height="36" rx="8" fill="url(#hgNavy)"/>
+            <rect x="142" y="180" width="206" height="22" rx="4" fill="#f4f5ff"/>
+            <path d="M146 186h196M146 191h196M146 196h196" stroke="#d6dbf5" stroke-width="1.5"/>
+            <rect x="142" y="140" width="206" height="36" rx="8" fill="url(#hgBlue)"/>
+            <rect x="154" y="146" width="188" height="22" rx="4" fill="#fbfbff"/>
+            <path d="M158 152h180M158 157h180M158 162h180" stroke="#d6dbf5" stroke-width="1.5"/>
+            <rect x="158" y="108" width="178" height="34" rx="8" fill="url(#hgNavy)"/>
+            <rect x="168" y="114" width="162" height="20" rx="4" fill="#f4f5ff"/>
+            <path d="M172 120h154M172 125h154M172 130h154" stroke="#d6dbf5" stroke-width="1.5"/>
+            <!-- cap -->
+            <path d="M196 74h96v26c0 10-22 16-48 16s-48-6-48-16z" fill="#141c4a"/>
+            <polygon points="244,30 346,62 244,94 142,62" fill="url(#hgCap)"/>
+            <polygon points="244,30 346,62 244,70 142,62" fill="#ffffff" opacity=".06"/>
+            <circle cx="244" cy="62" r="5" fill="url(#hgGold)"/>
+            <path d="M244 62 L318 74 L320 104" fill="none" stroke="url(#hgGold)" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M314 102h12l3 22h-18z" fill="url(#hgGold)"/>
+        </svg>
+    </section>
+
+    <!-- Stat tiles -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card tint-blue">
+            <div class="stat-icon bg-blue"><i class="far fa-calendar-alt"></i></div>
+            <div class="stat-content">
+                <div class="stat-label">Enrolled Classes</div>
+                <div class="stat-number">{{ enrolled_classes_count }}</div>
+            </div>
+            <a href="{% url 'student_my_classes' %}" class="stat-arrow" aria-label="View my classes"><i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="stat-card tint-green">
+            <div class="stat-icon {% if total_attendance == 0 or percent_present >= 75 %}bg-green{% elif percent_present >= 50 %}bg-orange{% else %}bg-red{% endif %}"><i class="fas fa-percentage"></i></div>
+            <div class="stat-content">
+                <div class="stat-label font-weight-bold">{{ total_present }} / {{ total_attendance }} Present</div>
+                <div class="stat-number">{{ percent_present }}<span class="stat-unit">%</span></div>
+            </div>
+            <a href="{% url 'student_view_attendance' %}" class="stat-arrow" aria-label="View attendance"><i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="stat-card tint-orange">
+            <div class="stat-icon {% if overdue_assignments_count %}bg-red{% else %}bg-orange{% endif %}"><i class="far fa-calendar-check"></i></div>
+            <div class="stat-content">
+                <div class="stat-label">
+                    {% if overdue_assignments_count %}<span class="text-danger font-weight-bold">{{ overdue_assignments_count }} Overdue</span>{% else %}Pending Tasks{% endif %}
+                </div>
+                <div class="stat-number">{{ pending_assignments_count }}</div>
+            </div>
+            <a href="{% url 'student_my_classes' %}" class="stat-arrow" aria-label="View coursework"><i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="stat-card tint-purple">
+            <div class="stat-icon bg-purple"><i class="fas fa-award"></i></div>
+            <div class="stat-content">
+                <div class="stat-label">Overall Weighted Grade</div>
+                <div class="stat-number">{% if overall_marks_percentage is not None %}{{ overall_marks_percentage }}<span class="stat-unit">%</span>{% else %}&mdash;{% endif %}</div>
+            </div>
+            <a href="{% url 'student_view_result' %}" class="stat-arrow" aria-label="View results"><i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+    <!-- Classes + Quick actions -->
+    <div class="row g-4 mb-2">
+        <div class="col-lg-8">
+            <div class="sd-panel sd-classes-panel">
+                <div class="sd-panel-head">
+                    <div>
+                        <h3 class="sd-panel-title"><i class="fas fa-chart-bar"></i> My Academic Classes</h3>
+                        <p class="sd-panel-sub">Direct access to your enrolled classrooms, attendance records, coursework, and grades.</p>
+                    </div>
+                    <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                        {% if enrolled_classes_count > 0 %}
+                            <a href="{% url 'student_my_classes' %}" class="btn btn-outline-secondary btn-sm">View All ({{ enrolled_classes_count }})</a>
+                        {% endif %}
+                        <a href="{% url 'student_join_class' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Join Class</a>
+                    </div>
+                </div>
+
+                {% if class_cards_data %}
+                    <div class="row g-3">
+                        {% for item in class_cards_data %}
+                            <div class="col-xl-4 col-md-6">
+                                <div class="sd-class-card">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <h6 class="mb-0 text-truncate" style="max-width: 200px;" title="{{ item.class.name }}">{{ item.class.name }}</h6>
+                                            {% if item.has_notices %}
+                                                <span class="badge badge-warning" title="Class has notices"><i class="fas fa-bullhorn"></i>Notice</span>
+                                            {% endif %}
+                                        </div>
+                                        <p class="text-muted small mb-1">
+                                            <i class="fas fa-graduation-cap mr-1 text-primary"></i> {{ item.class.course.name }}
+                                            {% if item.class.section %} &bull; Sec: {{ item.class.section }}{% endif %}
+                                        </p>
+                                        <p class="small text-muted mb-3"><i class="fas fa-user-tie mr-1 text-info"></i> {{ item.class.staff }}</p>
+                                        <div class="d-flex flex-wrap mb-3" style="gap: 6px;">
+                                            {% if item.attendance_percent is not None %}
+                                                <span class="badge {% if item.attendance_percent >= 75 %}badge-success{% elif item.attendance_percent >= 50 %}badge-warning{% else %}badge-danger{% endif %}">
+                                                    <i class="fas fa-calendar-check"></i>{{ item.attendance_percent }}% Att.
+                                                </span>
+                                            {% else %}
+                                                <span class="badge badge-light"><i class="fas fa-calendar"></i>No Att.</span>
+                                            {% endif %}
+                                            {% if item.pending_assignments_count > 0 %}
+                                                <span class="badge badge-warning"><i class="fas fa-clock"></i>{{ item.pending_assignments_count }} Due</span>
+                                            {% else %}
+                                                <span class="badge badge-success"><i class="fas fa-check-circle"></i>Tasks Clear</span>
+                                            {% endif %}
+                                            {% if item.marks_percentage is not None %}
+                                                <span class="badge badge-info"><i class="fas fa-award"></i>{{ item.marks_percentage }}%</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'student_class_workspace' item.class.id %}" class="btn btn-outline-primary btn-sm btn-block">
+                                        Open Workspace <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="sd-empty">
+                        <svg viewBox="0 0 200 130" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="lpScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f86ff"/><stop offset="1" stop-color="#3d5afe"/></linearGradient>
+                                <linearGradient id="lpBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4ff"/><stop offset="1" stop-color="#b9c3f5"/></linearGradient>
+                            </defs>
+                            <ellipse cx="100" cy="120" rx="78" ry="7" fill="#c9d0ff" opacity=".5"/>
+                            <rect x="48" y="14" width="104" height="72" rx="8" fill="#c7cff8"/>
+                            <rect x="54" y="20" width="92" height="60" rx="5" fill="url(#lpScreen)"/>
+                            <polygon points="100,36 126,46 100,56 74,46" fill="#0f1638"/>
+                            <path d="M86 50v8c0 4 6 7 14 7s14-3 14-7v-8l-14 6z" fill="#141c4a"/>
+                            <path d="M100 46 L120 50 L121 60" stroke="#ffc24a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M30 88h140l-10 22H40z" fill="url(#lpBody)"/>
+                            <rect x="86" y="92" width="28" height="4" rx="2" fill="#a9b4ee"/>
+                            <path d="M164 14l8-6M168 26l10-2M160 6l2-8" stroke="#8fa0ff" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                        <h5>No classes joined yet</h5>
+                        <p>You are not enrolled in any classes yet. Click &ldquo;Join Class&rdquo; and enter the 8-character join code from your instructor to get started.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sd-panel">
+                <div class="sd-panel-head mb-3">
+                    <h3 class="sd-panel-title"><i class="fas fa-bolt"></i> Quick Actions</h3>
+                </div>
+                <ul class="sd-actions">
+                    <li><a href="{% url 'student_view_attendance' %}"><span class="sd-act-ico sd-ico-blue"><i class="far fa-calendar-check"></i></span>View Attendance<i class="fas fa-chevron-right"></i></a></li>
+                    <li><a href="{% url 'student_view_result' %}"><span class="sd-act-ico sd-ico-teal"><i class="fas fa-chart-bar"></i></span>View Results<i class="fas fa-chevron-right"></i></a></li>
+                    <li><a href="{% url 'student_apply_leave' %}"><span class="sd-act-ico sd-ico-orange"><i class="far fa-file-alt"></i></span>Apply for Leave<i class="fas fa-chevron-right"></i></a></li>
+                    <li><a href="{% url 'student_feedback' %}"><span class="sd-act-ico sd-ico-purple"><i class="fas fa-comment-dots"></i></span>Send Feedback<i class="fas fa-chevron-right"></i></a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stay updated -->
+    <div class="row g-4 mb-4 align-items-stretch">
+        <div class="col-lg-8">
+            <div class="sd-updates">
+                <i class="fas fa-lightbulb sd-bulb" aria-hidden="true"></i>
+                <div>
+                    <h6>Stay Updated</h6>
+                    <p>Check notifications for important updates on your classes and activities.</p>
+                </div>
+                <a href="{% url 'student_view_notification' %}">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="sd-deco">
+                <svg viewBox="0 0 240 120" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="dkBook" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b74ff"/><stop offset="1" stop-color="#2f49e0"/></linearGradient>
+                        <linearGradient id="dkCube" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9d2ff"/><stop offset="1" stop-color="#a99bff"/></linearGradient>
+                    </defs>
+                    <ellipse cx="130" cy="112" rx="96" ry="7" fill="#c9d0ff" opacity=".5"/>
+                    <rect x="60" y="74" width="150" height="32" rx="7" fill="url(#dkBook)"/>
+                    <rect x="72" y="80" width="132" height="18" rx="3" fill="#f6f7ff"/>
+                    <path d="M76 85h124M76 90h124" stroke="#d6dbf5" stroke-width="1.4"/>
+                    <g class="sd-float"><rect x="150" y="18" width="46" height="46" rx="8" fill="url(#dkCube)" opacity=".9"/></g>
+                    <rect x="40" y="52" width="110" height="22" rx="11" fill="#fbf7f0" transform="rotate(-14 95 63)"/>
+                    <circle cx="42" cy="72" r="11" fill="#f3ead9" transform="rotate(-14 95 63)"/>
+                    <rect x="88" y="50" width="12" height="26" fill="#e5484d" transform="rotate(-14 95 63)"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Split: Coursework & Grades (Left) vs Notices & Charts (Right) -->
+    <div class="row">
+        <!-- Left Column: Coursework & Marks -->
+        <div class="col-lg-7 mb-4">
+            
+            <!-- Widget 1: Pending & Upcoming Coursework -->
+            <div class="erpnext-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-0"><i class="fas fa-tasks text-primary mr-2"></i>My Coursework & Assignments</h5>
+                        <small class="text-muted">Assignments across your enrolled classes requiring submission or review.</small>
+                    </div>
+                    {% if total_assignments_count > 0 %}
+                        <span class="badge badge-primary">{{ pending_assignments_count }} Pending</span>
+                    {% endif %}
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_assignments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Assignment & Class</th>
+                                        <th>Deadline</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in recent_assignments %}
+                                        <tr>
+                                            <td>
+                                                <strong class="text-dark d-block">{{ item.assignment.title }}</strong>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-chalkboard mr-1"></i> {{ item.assignment.academic_class.name }}
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <span class="small {% if item.is_past_due %}text-danger font-weight-bold{% else %}text-muted{% endif %}">
+                                                    <i class="far fa-clock mr-1"></i> {{ item.assignment.due_date|date:"M d, Y · h:i A" }}
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                {% if item.status_code == 'APPROVED' %}
+                                                    <span class="badge badge-success px-2 py-1 font-weight-bold"><i class="fas fa-check-circle mr-1"></i>Approved</span>
+                                                {% elif item.status_code == 'REVIEWED' %}
+                                                    <span class="badge badge-info px-2 py-1 font-weight-bold"><i class="fas fa-check mr-1"></i>Reviewed</span>
+                                                {% elif item.status_code == 'SUBMITTED' %}
+                                                    <span class="badge badge-success px-2 py-1 font-weight-bold"><i class="fas fa-arrow-circle-up mr-1"></i>Submitted</span>
+                                                {% elif item.status_code == 'REVISION_REQUESTED' %}
+                                                    <span class="badge badge-warning text-dark px-2 py-1 font-weight-bold"><i class="fas fa-exclamation-circle mr-1"></i>Revision</span>
+                                                {% elif item.status_code == 'OVERDUE' %}
+                                                    <span class="badge badge-danger px-2 py-1 font-weight-bold"><i class="fas fa-times-circle mr-1"></i>Overdue</span>
+                                                {% else %}
+                                                    <span class="badge badge-secondary px-2 py-1 font-weight-bold"><i class="far fa-clock mr-1"></i>Pending</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-right">
+                                                <a href="{% url 'student_view_assignment' item.assignment.id %}" class="btn btn-outline-primary btn-sm font-weight-bold">
+                                                    {% if item.submission %}View{% else %}Submit{% endif %}
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 p-3">
+                            <i class="fas fa-clipboard-check fa-2x text-muted mb-2"></i>
+                            <h6 class="font-weight-bold text-muted mb-1">No Coursework Assigned Yet</h6>
+                            <p class="text-muted small mb-0">When your instructors post assignments for your enrolled classes, they will appear here.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Widget 2: Recent Examination Results & Marks -->
+            <div class="erpnext-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-0"><i class="fas fa-award text-success mr-2"></i>Recent Assessment Marks</h5>
+                        <small class="text-muted">Your latest evaluation scores published by faculty.</small>
+                    </div>
+                    {% if overall_marks_percentage is not None %}
+                        <span class="badge badge-success font-weight-bold px-3 py-1" style="font-size: 0.85rem;">
+                            Overall: {{ overall_marks_percentage }}%
+                        </span>
+                    {% endif %}
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_marks %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Assessment</th>
+                                        <th>Class</th>
+                                        <th class="text-center">Score</th>
+                                        <th class="text-center">Percentage</th>
+                                        <th class="text-right">Report</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in recent_marks %}
+                                        <tr>
+                                            <td>
+                                                <strong class="text-dark">{{ item.assessment.title }}</strong>
+                                                <small class="text-muted d-block">{{ item.assessment.get_assessment_type_display }}</small>
+                                            </td>
+                                            <td class="small text-muted">
+                                                {{ item.assessment.academic_class.name }}
+                                            </td>
+                                            <td class="text-center font-weight-bold">
+                                                {{ item.mark.marks_obtained }} <small class="text-muted">/ {{ item.assessment.max_marks }}</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="font-weight-bold {% if item.percentage >= 75 %}text-success{% elif item.percentage >= 40 %}text-info{% else %}text-danger{% endif %}">
+                                                    {{ item.percentage }}%
+                                                </span>
+                                            </td>
+                                            <td class="text-right">
+                                                <a href="{% url 'student_class_marks' item.assessment.academic_class.id %}" class="btn btn-outline-secondary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 p-3">
+                            <i class="fas fa-chart-bar fa-2x text-muted mb-2"></i>
+                            <h6 class="font-weight-bold text-muted mb-1">No Marks Published Yet</h6>
+                            <p class="text-muted small mb-0">Assessment marks will appear here once graded by your instructors.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Notices & Analytics -->
+        <div class="col-lg-5 mb-4">
+
+            <!-- Widget 3: Notices & Circulars -->
+            <div class="erpnext-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="fas fa-bullhorn text-warning mr-2"></i>Notices & Circulars</h5>
+                    <span class="badge badge-light border text-muted">Official Updates</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if college_notices or class_notices %}
+                        <ul class="list-group list-group-flush">
+                            <!-- Pinned / College Notices -->
+                            {% for notice in college_notices %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-start">
+                                        {% if notice.is_pinned %}
+                                            <span class="badge badge-warning text-dark mr-2 font-weight-bold mt-1">
+                                                <i class="fas fa-thumbtack"></i>
+                                            </span>
+                                        {% else %}
+                                            <i class="fas fa-university text-primary mr-2 mt-1"></i>
+                                        {% endif %}
+                                        <div>
+                                            <a href="{% url 'view_notice_detail' notice.id %}" class="font-weight-bold text-dark text-decoration-none">
+                                                {{ notice.title }}
+                                            </a>
+                                            <small class="text-muted d-block text-truncate" style="max-width: 320px;">
+                                                [College Circular] {{ notice.content|truncatechars:65 }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <span class="badge badge-light text-muted small">{{ notice.created_at|date:"M d" }}</span>
+                                </li>
+                            {% endfor %}
+
+                            <!-- Class Notices from Enrolled Classes -->
+                            {% for notice in class_notices %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-start">
+                                        <i class="fas fa-chalkboard text-info mr-2 mt-1"></i>
+                                        <div>
+                                            <a href="{% url 'view_notice_detail' notice.id %}" class="font-weight-bold text-dark text-decoration-none">
+                                                {{ notice.title }}
+                                            </a>
+                                            <small class="text-muted d-block text-truncate" style="max-width: 320px;">
+                                                [{{ notice.academic_class.name }}] {{ notice.content|truncatechars:65 }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <span class="badge badge-light text-muted small">{{ notice.created_at|date:"M d" }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-center py-4 p-3">
+                            <i class="fas fa-bullhorn fa-2x text-muted mb-2"></i>
+                            <h6 class="font-weight-bold text-muted mb-1">No Announcements</h6>
+                            <p class="text-muted small mb-0">No college or class circulars have been posted recently.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Widget 4: Attendance Overview Chart -->
+            <div class="erpnext-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-pie text-success mr-2"></i>Attendance Overview</h5>
+                    <a href="{% url 'student_view_attendance' %}" class="btn btn-outline-success btn-sm">History</a>
+                </div>
+                <div class="card-body">
+                    {% if total_attendance > 0 %}
+                        <div style="height: 240px; position: relative;">
+                            <canvas id="attendanceData"></canvas>
+                        </div>
+                        <div class="d-flex justify-content-around text-center mt-3 pt-2 border-top">
+                            <div>
+                                <h6 class="font-weight-bold text-success mb-0">{{ total_present }}</h6>
+                                <small class="text-muted">Present</small>
+                            </div>
+                            <div>
+                                <h6 class="font-weight-bold text-danger mb-0">{{ total_absent }}</h6>
+                                <small class="text-muted">Absent</small>
+                            </div>
+                            <div>
+                                <h6 class="font-weight-bold text-primary mb-0">{{ total_attendance }}</h6>
+                                <small class="text-muted">Total Classes</small>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-2x text-muted mb-2"></i>
+                            <h6 class="font-weight-bold text-muted mb-1">No Attendance Records Yet</h6>
+                            <p class="text-muted small mb-0">Attendance taken in your classes will automatically populate this chart.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Widget 5: Subject-wise Analytics Chart (Preserved) -->
+            {% if total_attendance > 0 and data_present %}
+            <div class="erpnext-card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-chart-bar text-info mr-2"></i>Subject-wise Attendance</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="attendanceStatistics" style="height: 240px; max-width: 100%;"></canvas>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock content %}
+
+{% block custom_js %}
+<script>
+$(document).ready(function(){
+    // Initialize chart instances array
+    window.chartInstances = window.chartInstances || [];
+
+    // Set initial colors based on current theme
+    const isDarkMode = document.body.classList.contains('dark-mode');
+    const textColor = isDarkMode ? '#e0e0e0' : '#262626';
+
+    // ERPNext Theme Colors
+    var colors = {
+        primary: '#3d5afe',
+        success: '#16a34a',
+        danger: '#ef4444',
+        warning: '#ffc107',
+        info: '#17a2b8',
+        light: '#f8f9fa',
+        dark: '#343a40',
+        purple: '#6f42c1'
+    };
+
+    //Dataset
+    var subjects = {{data_name|safe}}
+    var data_present = {{data_present}}
+    var data_absent = {{data_absent}}
+
+    //-------------
+    //- DONUT CHART -
+    var attendanceCanvas = document.getElementById('attendanceData');
+    if (attendanceCanvas) {
+        var attendanceDataCanvas = attendanceCanvas.getContext('2d');
+        var donutData = {
+          labels: [
+             'Present', 'Absent'
+          ],
+          datasets: [
+            {
+              data: [{{percent_present}}, {{percent_absent}}],
+              backgroundColor : [colors.success, colors.danger],
+              borderColor: [colors.success, colors.danger],
+              borderWidth: 2
+            }
+          ]
+        };
+        var donutOptions = {
+          maintainAspectRatio : false,
+          responsive : true,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                padding: 20,
+                color: textColor,
+                font: {
+                  size: 12
+                }
+              }
+            }
+          }
+        };
+        var attendanceData = new Chart(attendanceDataCanvas, {
+          type: 'doughnut',
+          data: donutData,
+          options: donutOptions      
+        });
+        window.chartInstances.push(attendanceData);
+    }
+
+    //attendanceStatistics
+    //Bar Chart
+    var barCanvas = document.getElementById('attendanceStatistics');
+    if (barCanvas) {
+        var areaChartData = {
+            labels  : subjects,
+            datasets: [
+            {
+                label               : 'Present In Class',
+                backgroundColor     : colors.success,
+                borderColor         : colors.success,
+                pointRadius          : false,
+                pointColor          : colors.success,
+                pointStrokeColor    : colors.success,
+                pointHighlightFill  : '#fff',
+                pointHighlightStroke: colors.success,
+                data                : data_present
+              },
+
+              {
+                label               : 'Absent In Class',
+                backgroundColor     : colors.danger,
+                borderColor         : colors.danger,
+                pointRadius         : false,
+                pointColor          : colors.danger,
+                pointStrokeColor    : colors.danger,
+                pointHighlightFill  : '#fff',
+                pointHighlightStroke: colors.danger,
+                data                : data_absent
+              },
+            ]
+        };
+        var barChartCanvas = barCanvas.getContext('2d');
+        var barChartData = jQuery.extend(true, {}, areaChartData);
+        var temp = areaChartData.datasets[0];
+        barChartData.datasets[0] = temp;
+        var barChartOptions = {
+          responsive              : true,
+          maintainAspectRatio     : false,
+          datasetFill             : false,
+          plugins: {
+            legend: {
+              labels: {
+                color: textColor
+              }
+            }
+          },
+          scales: {
+            y: {
+              ticks: {
+                color: textColor
+              },
+              grid: {
+                color: isDarkMode ? '#404040' : '#f1f3f4'
+              }
+            },
+            x: {
+              ticks: {
+                color: textColor
+              },
+              grid: {
+                color: isDarkMode ? '#404040' : '#f1f3f4'
+              }
+            }
+          }
+        };
+
+        var barChart = new Chart(barChartCanvas, {
+          type: 'bar', 
+          data: barChartData,
+          options: barChartOptions
+        });
+        window.chartInstances.push(barChart);
+    }
+})
+</script>
+
+<!-- The core Firebase JS SDK is always required and must be listed first -->
+<script src="https://www.gstatic.com/firebasejs/7.23.0/firebase-app.js"></script>
+
+<!-- TODO: Add SDKs for Firebase products that you want to use
+     https://firebase.google.com/docs/web/setup#available-libraries -->
+<script src="https://www.gstatic.com/firebasejs/7.23.0/firebase-analytics.js"></script>
+<script src="https://www.gstatic.com/firebasejs/7.22.1/firebase-messaging.js"></script>
+
+<script>
+    // Your web app's Firebase configuration
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    var firebaseConfig = {
+        apiKey: "AIzaSyBarDWWHTfTMSrtc5Lj3Cdw5dEvjAkFwtM",
+        authDomain: "sms-with-django.firebaseapp.com",
+        databaseURL: "https://sms-with-django.firebaseio.com",
+        projectId: "sms-with-django",
+        storageBucket: "sms-with-django.appspot.com",
+        messagingSenderId: "945324593139",
+        appId: "1:945324593139:web:03fa99a8854bbd38420c86",
+        measurementId: "G-2F2RXTL9GT"
+    };
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig)
+    const messaging = firebase.messaging();
+    function InitializeFireBaseMessaging() {
+        messaging
+            .requestPermission()
+            .then(function () {
+                console.log("Notification Permission");
+                return messaging.getToken();
+            })
+            .then(function (token) {
+                console.log("Token : " + token);
+                sendToServer(token);
+            })
+            .catch(function (reason) {
+                console.log(reason)
+            })
+    }
+    messaging.onMessage(function (payload) {
+        const notificationOption = {
+            body: payload.notification.body,
+            icon: payload.notification.icon,
+
+        }
+        if (Notification.permission == 'granted') {
+            var notification = new Notification(payload.notification.title, notificationOption);
+            notification.onclick = function (event) {
+                event.preventDefault();
+                window.open(payload.notification.click_action, "_blank");
+                notification.close();
+            }
+        }
+        console.log(payload);
+    });
+    messaging.onTokenRefresh(function () {
+        messaging.getToken()
+            .then(function (newToken) {
+                console.log("New Token : " + newToken);
+                sendToServer(newToken);
+
+            })
+            .catch(function (reason) {
+                console.log(reason)
+            })
+    })
+
+    function sendToServer(token){
+      $.ajax({
+        url: "{% url 'student_fcmtoken' %}",
+        type: 'POST',
+        data: {
+            token: token,
+        }
+    }).done(function (response) {
+       
+
+       
+    }).fail(function (response) {
+    })
+
+    }
+    
+    InitializeFireBaseMessaging();
+</script>
+{% endblock custom_js %}

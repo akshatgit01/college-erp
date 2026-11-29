@@ -1,0 +1,147 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Header -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); color: white;">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center">
+                <div>
+                    <span class="badge badge-light text-warning font-weight-bold px-3 py-1 mb-2" style="font-size: 0.85rem;">
+                        {{ academic_class.course.name }}
+                    </span>
+                    <h3 class="font-weight-bold mb-1 text-white">
+                        <i class="fas fa-edit mr-2"></i>Edit Attendance
+                    </h3>
+                    <p class="mb-0 text-white-50 small">
+                        {{ academic_class.name }} &bull; {{ attendance_obj.date|date:"M d, Y" }}
+                    </p>
+                </div>
+                <div>
+                    <a href="{% url 'staff_class_attendance_history' academic_class.id %}" class="btn btn-light btn-sm font-weight-bold">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="erpnext-card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-clipboard-check text-warning mr-2"></i>
+                Attendance for {{ attendance_obj.date|date:"M d, Y" }}
+            </h5>
+            <div>
+                <button type="button" class="btn btn-outline-success btn-sm font-weight-bold mr-1" id="markAllPresent">
+                    <i class="fas fa-check-double mr-1"></i> Mark All Present
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm font-weight-bold" id="markAllAbsent">
+                    <i class="fas fa-times mr-1"></i> Mark All Absent
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{% url 'staff_class_edit_attendance' academic_class.id attendance_obj.id %}">
+                {% csrf_token %}
+
+                {% if student_attendance %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th style="width: 200px;" class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in student_attendance %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td class="font-weight-bold">
+                                    <i class="fas fa-user-graduate text-muted mr-1"></i>
+                                    {{ item.student.admin.first_name }} {{ item.student.admin.last_name }}
+                                </td>
+                                <td class="text-muted small">{{ item.student.admin.email }}</td>
+                                <td class="text-center">
+                                    <div class="custom-control custom-switch d-inline-block">
+                                        <input type="checkbox" class="custom-control-input attendance-toggle" 
+                                               id="student_{{ item.student.id }}" 
+                                               name="present_students" 
+                                               value="{{ item.student.id }}"
+                                               {% if item.is_present %}checked{% endif %}>
+                                        <label class="custom-control-label font-weight-bold" for="student_{{ item.student.id }}">
+                                            <span class="status-label {% if item.is_present %}text-success{% else %}text-danger{% endif %}">
+                                                {% if item.is_present %}Present{% else %}Absent{% endif %}
+                                            </span>
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between align-items-center border-top pt-3">
+                    <div>
+                        <span class="text-muted">
+                            <strong class="text-success" id="presentCount">0</strong> Present &bull;
+                            <strong class="text-danger" id="absentCount">0</strong> Absent
+                        </span>
+                    </div>
+                    <button type="submit" class="btn btn-warning font-weight-bold px-4 shadow-sm text-dark">
+                        <i class="fas fa-save mr-1"></i> Update Attendance
+                    </button>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-user-friends fa-3x text-muted mb-3"></i>
+                    <h5>No enrolled students found.</h5>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block custom_js %}
+<script>
+$(document).ready(function() {
+    var totalStudents = {{ enrolled_count }};
+
+    function updateCounts() {
+        var presentCount = $('.attendance-toggle:checked').length;
+        var absentCount = totalStudents - presentCount;
+        $('#presentCount').text(presentCount);
+        $('#absentCount').text(absentCount);
+    }
+
+    $('.attendance-toggle').change(function() {
+        var label = $(this).siblings('.custom-control-label').find('.status-label');
+        if ($(this).is(':checked')) {
+            label.text('Present').removeClass('text-danger').addClass('text-success');
+        } else {
+            label.text('Absent').removeClass('text-success').addClass('text-danger');
+        }
+        updateCounts();
+    });
+
+    $('#markAllPresent').click(function() {
+        $('.attendance-toggle').prop('checked', true).trigger('change');
+    });
+
+    $('#markAllAbsent').click(function() {
+        $('.attendance-toggle').prop('checked', false).trigger('change');
+    });
+
+    updateCounts();
+});
+</script>
+{% endblock custom_js %}

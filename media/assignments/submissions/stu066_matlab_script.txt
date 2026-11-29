@@ -1,0 +1,10 @@
+============================================================
+COLLEGE ERP - PHASE 11A OFFICIAL ACADEMIC DOCUMENT
+============================================================
+Document: Student Code Script
+Department: Electrical Engineering
+Academic Term: 2024-2025
+Verified Status: Approved & Active
+Summary:
+Official course reading material and practical specification guidelines.
+============================================================

@@ -1,0 +1,194 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="font-weight-bold text-dark mb-1">
+                <i class="fas fa-chart-line text-primary mr-2"></i>Class Marks & Assessments
+            </h4>
+            <p class="text-muted mb-0">
+                Class: <strong class="text-dark">{{ academic_class.name }}</strong> | Course: {{ academic_class.course.name }} | Session: {{ academic_class.session }}
+            </p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'staff_class_workspace' academic_class.id %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left mr-1"></i> Class Workspace
+            </a>
+            <a href="{% url 'staff_create_assessment' academic_class.id %}" class="btn btn-primary font-weight-bold ml-2">
+                <i class="fas fa-plus-circle mr-1"></i> New Assessment
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="erpnext-card p-3 d-flex align-items-center">
+                <div class="rounded-circle bg-light-primary p-3 mr-3 text-primary" style="background-color: rgba(0, 123, 255, 0.1); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-tasks fa-lg"></i>
+                </div>
+                <div>
+                    <h4 class="font-weight-bold mb-0 text-dark">{{ assessments_count }}</h4>
+                    <span class="text-muted small text-uppercase">Total Assessments</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="erpnext-card p-3 d-flex align-items-center">
+                <div class="rounded-circle p-3 mr-3 text-success" style="background-color: rgba(40, 167, 69, 0.1); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-user-graduate fa-lg"></i>
+                </div>
+                <div>
+                    <h4 class="font-weight-bold mb-0 text-dark">{{ enrolled_count }}</h4>
+                    <span class="text-muted small text-uppercase">Enrolled Students</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="erpnext-card p-3 d-flex align-items-center">
+                <div class="rounded-circle p-3 mr-3 text-info" style="background-color: rgba(23, 162, 184, 0.1); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-clipboard-check fa-lg"></i>
+                </div>
+                <div>
+                    <h4 class="font-weight-bold mb-0 text-dark">
+                        {{ academic_class.join_code }}
+                    </h4>
+                    <span class="text-muted small text-uppercase">Class Join Code</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessments List -->
+    <div class="erpnext-card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-list-alt text-primary mr-2"></i>Assessment Gradebooks
+            </h5>
+            <span class="badge badge-light border text-muted">{{ assessments_count }} Total Assessments</span>
+        </div>
+        <div class="card-body p-0">
+            {% if assessments_data %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Assessment Title</th>
+                                <th>Type</th>
+                                <th class="text-center">Max Marks</th>
+                                <th>Date</th>
+                                <th class="text-center">Graded Status</th>
+                                <th class="text-center">Class Average</th>
+                                <th class="text-right pr-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in assessments_data %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <strong class="text-dark">{{ item.assessment.title }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-secondary">
+                                            {{ item.assessment.get_assessment_type_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center font-weight-bold">
+                                        {{ item.assessment.max_marks }}
+                                    </td>
+                                    <td class="text-muted small">
+                                        {{ item.assessment.date|date:"M d, Y" }}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if item.is_fully_graded %}
+                                            <span class="badge badge-success">
+                                                <i class="fas fa-check-circle mr-1"></i> Graded ({{ item.marks_count }}/{{ enrolled_count }})
+                                            </span>
+                                        {% elif item.marks_count > 0 %}
+                                            <span class="badge badge-warning text-dark">
+                                                <i class="fas fa-clock mr-1"></i> Partial ({{ item.marks_count }}/{{ enrolled_count }})
+                                            </span>
+                                        {% else %}
+                                            <span class="badge badge-light border text-muted">
+                                                <i class="fas fa-minus-circle mr-1"></i> Not Graded (0/{{ enrolled_count }})
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if item.avg_marks is not None %}
+                                            <span class="font-weight-bold text-dark">{{ item.avg_marks }}</span>
+                                            <small class="text-muted">({{ item.avg_pct }}%)</small>
+                                        {% else %}
+                                            <span class="text-muted small">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-right pr-4">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'staff_enter_class_marks' item.assessment.id %}" class="btn btn-primary font-weight-bold px-3" title="Enter or modify student marks">
+                                                <i class="fas fa-pen-alt mr-1"></i> Grade
+                                            </a>
+                                            <a href="{% url 'staff_edit_assessment' item.assessment.id %}" class="btn btn-outline-secondary" title="Edit Assessment">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteAssessmentModal{{ item.assessment.id }}" data-toggle="modal" data-target="#deleteAssessmentModal{{ item.assessment.id }}" title="Delete Assessment">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Delete Assessment Modal -->
+                                <div class="modal fade" id="deleteAssessmentModal{{ item.assessment.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title font-weight-bold">
+                                                    <i class="fas fa-exclamation-triangle mr-2"></i>Delete Assessment
+                                                </h5>
+                                                <button type="button" class="close text-white" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body text-left">
+                                                <p>Are you sure you want to delete assessment <strong>"{{ item.assessment.title }}"</strong>?</p>
+                                                <p class="text-danger small mb-0">
+                                                    <i class="fas fa-info-circle mr-1"></i> This action is permanent and will remove all student marks recorded for this assessment.
+                                                </p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">Cancel</button>
+                                                <form method="POST" action="{% url 'staff_delete_assessment' item.assessment.id %}" style="display:inline;">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger font-weight-bold">
+                                                        <i class="fas fa-trash-alt mr-1"></i> Delete Assessment
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center p-5">
+                    <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                    <h5 class="font-weight-bold text-muted">No Assessments Created Yet</h5>
+                    <p class="text-muted mx-auto" style="max-width: 480px;">
+                        Create your first test, mid-term, or practical exam assessment to enter student marks and track class performance.
+                    </p>
+                    <a href="{% url 'staff_create_assessment' academic_class.id %}" class="btn btn-primary font-weight-bold mt-2">
+                        <i class="fas fa-plus-circle mr-1"></i> Create First Assessment
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

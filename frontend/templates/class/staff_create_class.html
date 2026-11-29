@@ -1,0 +1,92 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="erpnext-card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-0"><i class="fas fa-chalkboard text-primary mr-2"></i>Create Academic Class</h5>
+                        <p class="text-muted small mb-0 mt-1">Set up a new class workspace. A unique join code will be generated for your students.</p>
+                    </div>
+                    <a href="{% url 'staff_my_classes' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to Classes
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{% url 'staff_create_class' %}">
+                        {% csrf_token %}
+                        
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold text-dark">Class / Subject Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <small class="text-danger">{{ form.name.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold text-dark">Course / Degree <span class="text-danger">*</span></label>
+                                {{ form.course }}
+                                {% if form.course.errors %}
+                                    <small class="text-danger">{{ form.course.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                <label class="font-weight-bold text-dark">Subject <span class="text-muted small">(Optional)</span></label>
+                                {{ form.subject }}
+                                {% if form.subject.errors %}
+                                    <small class="text-danger">{{ form.subject.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 form-group mb-3">
+                                <label class="font-weight-bold text-dark">Academic Session <span class="text-danger">*</span></label>
+                                {{ form.session }}
+                                {% if form.session.errors %}
+                                    <small class="text-danger">{{ form.session.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 form-group mb-3">
+                                <label class="font-weight-bold text-dark">Semester / Year</label>
+                                {{ form.semester }}
+                                {% if form.semester.errors %}
+                                    <small class="text-danger">{{ form.semester.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 form-group mb-3">
+                                <label class="font-weight-bold text-dark">Section</label>
+                                {{ form.section }}
+                                {% if form.section.errors %}
+                                    <small class="text-danger">{{ form.section.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold text-dark">Class Description / Syllabus Notes</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <small class="text-danger">{{ form.description.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <a href="{% url 'staff_my_classes' %}" class="btn btn-light mr-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-plus-circle mr-1"></i> Create Class & Generate Code
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

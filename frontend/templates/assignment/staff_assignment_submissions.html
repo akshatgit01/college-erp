@@ -1,0 +1,237 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Header Card with Stats -->
+    <div class="erpnext-card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-lg-7 col-md-12 mb-3 mb-lg-0">
+                    <div class="d-flex align-items-center mb-2">
+                        <a href="{% url 'staff_class_workspace' academic_class.id %}" class="btn btn-outline-secondary btn-sm mr-3">
+                            <i class="fas fa-arrow-left mr-1"></i> Class Workspace
+                        </a>
+                        <span class="badge badge-primary px-3 py-1 font-weight-bold">{{ academic_class.name }}</span>
+                        {% if assignment.is_past_due %}
+                            <span class="badge badge-danger ml-2 px-2 py-1">Past Due</span>
+                        {% else %}
+                            <span class="badge badge-success ml-2 px-2 py-1">Active</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="font-weight-bold text-dark mb-1">{{ assignment.title }}</h3>
+                    <p class="text-muted mb-2">{{ assignment.description|linebreaksbr }}</p>
+                    <div class="small text-muted d-flex flex-wrap">
+                        <span class="mr-3"><i class="far fa-calendar-alt mr-1"></i> Posted: {{ assignment.created_at|date:"M d, Y" }}</span>
+                        <span class="mr-3 font-weight-bold text-danger"><i class="fas fa-clock mr-1"></i> Due: {{ assignment.due_date|date:"M d, Y, h:i A" }}</span>
+                        {% if assignment.attachment %}
+                            <a href="{% url 'download_assignment_resource' assignment.id %}" class="text-primary font-weight-bold" target="_blank">
+                                <i class="fas fa-paperclip mr-1"></i> Download Reference Material
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Stats summary cards -->
+                <div class="col-lg-5 col-md-12">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="border rounded p-3 bg-light">
+                                <div class="text-muted small font-weight-bold text-uppercase">Enrolled</div>
+                                <h3 class="font-weight-bold text-primary mb-0">{{ total_enrolled }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-3 bg-light">
+                                <div class="text-muted small font-weight-bold text-uppercase">Submitted</div>
+                                <h3 class="font-weight-bold text-success mb-0">{{ submitted_count }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-3 bg-light">
+                                <div class="text-muted small font-weight-bold text-uppercase">Pending</div>
+                                <h3 class="font-weight-bold text-warning mb-0">{{ pending_count }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Roster and Submissions Table -->
+    <div class="erpnext-card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="fas fa-users-cog text-primary mr-2"></i>Student Submissions Roster</h5>
+            <span class="badge badge-light border text-muted">
+                {{ submitted_count }} of {{ total_enrolled }} students submitted
+            </span>
+        </div>
+        <div class="card-body p-0">
+            {% if roster %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Student</th>
+                                <th>Course / Program</th>
+                                <th>Status</th>
+                                <th>Submitted At</th>
+                                <th class="text-right" style="width: 180px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in roster %}
+                                <tr>
+                                    <td class="text-muted font-weight-bold">{{ forloop.counter }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-light border mr-2 text-center text-primary font-weight-bold" style="width: 38px; height: 38px; line-height: 38px;">
+                                                {{ item.student.admin.first_name|slice:":1" }}{{ item.student.admin.last_name|slice:":1" }}
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold d-block text-dark">{{ item.student.admin.first_name }} {{ item.student.admin.last_name }}</span>
+                                                <small class="text-muted">{{ item.student.admin.email }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="text-dark">{{ item.student.course.name }}</span>
+                                    </td>
+                                    <td>
+                                        {% if item.status_code == 'APPROVED' %}
+                                            <span class="badge badge-success px-3 py-1 font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Approved</span>
+                                        {% elif item.status_code == 'REVIEWED' %}
+                                            <span class="badge badge-info px-3 py-1 font-weight-bold"><i class="fas fa-check mr-1"></i> Reviewed</span>
+                                        {% elif item.status_code == 'SUBMITTED' %}
+                                            <span class="badge badge-primary px-3 py-1 font-weight-bold"><i class="fas fa-arrow-circle-up mr-1"></i> Submitted</span>
+                                        {% elif item.status_code == 'REVISION_REQUESTED' %}
+                                            <span class="badge badge-warning text-dark px-3 py-1 font-weight-bold"><i class="fas fa-exclamation-circle mr-1"></i> Needs Revision</span>
+                                        {% elif item.status_code == 'OVERDUE' %}
+                                            <span class="badge badge-danger px-3 py-1 font-weight-bold"><i class="fas fa-times-circle mr-1"></i> Overdue</span>
+                                        {% else %}
+                                            <span class="badge badge-secondary px-3 py-1 font-weight-bold"><i class="far fa-clock mr-1"></i> Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.submission %}
+                                            <span class="text-dark font-weight-bold">{{ item.submission.submitted_at|date:"M d, Y, h:i A" }}</span>
+                                            {% if item.submission.updated_at != item.submission.submitted_at %}
+                                                <small class="text-muted d-block font-italic">Updated: {{ item.submission.updated_at|date:"M d, h:i A" }}</small>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted font-italic">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-right">
+                                        {% if item.submission %}
+                                            <button type="button" class="btn btn-primary btn-sm font-weight-bold" data-bs-toggle="modal" data-bs-target="#reviewModal{{ item.submission.id }}" data-toggle="modal" data-target="#reviewModal{{ item.submission.id }}">
+                                                <i class="fas fa-search-plus mr-1"></i> Review Work
+                                            </button>
+                                        {% else %}
+                                            <span class="text-muted small font-italic">No submission yet</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                {% if item.submission %}
+                                    <!-- Review / View Modal -->
+                                    <div class="modal fade" id="reviewModal{{ item.submission.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+                                        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-light">
+                                                    <div>
+                                                        <h5 class="modal-title font-weight-bold text-dark">
+                                                            <i class="fas fa-user-graduate text-primary mr-2"></i>{{ item.student.admin.first_name }} {{ item.student.admin.last_name }}'s Submission
+                                                        </h5>
+                                                        <small class="text-muted">{{ item.student.admin.email }} | Submitted: {{ item.submission.submitted_at|date:"M d, Y, h:i A" }}</small>
+                                                    </div>
+                                                    <button type="button" class="close" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body p-4 text-left">
+                                                    <!-- Submitted Content Section -->
+                                                    <div class="mb-4">
+                                                        <h6 class="font-weight-bold text-dark mb-2"><i class="fas fa-align-left text-info mr-2"></i>Written Content / Response:</h6>
+                                                        {% if item.submission.submission_text %}
+                                                            <div class="bg-light p-3 rounded border text-dark" style="white-space: pre-wrap; max-height: 250px; overflow-y: auto;">
+                                                                {{ item.submission.submission_text }}
+                                                            </div>
+                                                        {% else %}
+                                                            <p class="text-muted font-italic mb-0">No written text response submitted.</p>
+                                                        {% endif %}
+                                                    </div>
+
+                                                    <!-- Attached File Section -->
+                                                    <div class="mb-4">
+                                                        <h6 class="font-weight-bold text-dark mb-2"><i class="fas fa-paperclip text-info mr-2"></i>Submitted File:</h6>
+                                                        {% if item.submission.submission_file %}
+                                                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-white">
+                                                                <div class="d-flex align-items-center">
+                                                                    <i class="fas fa-file-download fa-2x text-primary mr-3"></i>
+                                                                    <div>
+                                                                        <span class="font-weight-bold d-block text-dark">{{ item.submission.submission_file.name }}</span>
+                                                                        <small class="text-muted">Uploaded {{ item.submission.updated_at|date:"M d, Y, h:i A" }}</small>
+                                                                    </div>
+                                                                </div>
+                                                                <a href="{% url 'staff_download_submission_file' item.submission.id %}" class="btn btn-outline-primary btn-sm font-weight-bold">
+                                                                    <i class="fas fa-download mr-1"></i> Download File
+                                                                </a>
+                                                            </div>
+                                                        {% else %}
+                                                            <p class="text-muted font-italic mb-0">No file attached to this submission.</p>
+                                                        {% endif %}
+                                                    </div>
+
+                                                    <hr>
+
+                                                    <!-- Review & Feedback Form -->
+                                                    <form method="POST" action="{% url 'staff_review_submission' item.submission.id %}">
+                                                        {% csrf_token %}
+                                                        <h6 class="font-weight-bold text-dark mb-3"><i class="fas fa-check-double text-success mr-2"></i>Evaluation & Faculty Feedback</h6>
+
+                                                        <div class="form-group mb-3">
+                                                            <label class="font-weight-bold text-dark">Review Status <span class="text-danger">*</span></label>
+                                                            <select name="status" class="form-control font-weight-bold">
+                                                                <option value="SUBMITTED" {% if item.submission.status == 'SUBMITTED' %}selected{% endif %}>Submitted (Unreviewed)</option>
+                                                                <option value="REVIEWED" {% if item.submission.status == 'REVIEWED' %}selected{% endif %}>Reviewed</option>
+                                                                <option value="APPROVED" {% if item.submission.status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                                                                <option value="REVISION_REQUESTED" {% if item.submission.status == 'REVISION_REQUESTED' %}selected{% endif %}>Returned / Needs Revision</option>
+                                                            </select>
+                                                        </div>
+
+                                                        <div class="form-group mb-3">
+                                                            <label class="font-weight-bold text-dark">Faculty Feedback / Notes</label>
+                                                            <textarea name="faculty_feedback" class="form-control" rows="3" placeholder="Provide constructive feedback, praise, or revision instructions for the student...">{{ item.submission.faculty_feedback }}</textarea>
+                                                        </div>
+
+                                                        <div class="d-flex justify-content-end mt-4">
+                                                            <button type="button" class="btn btn-light mr-2" data-bs-dismiss="modal" data-dismiss="modal">Close</button>
+                                                            <button type="submit" class="btn btn-success font-weight-bold px-4">
+                                                                <i class="fas fa-save mr-1"></i> Save Review
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center p-5">
+                    <i class="fas fa-user-friends fa-3x text-muted mb-3"></i>
+                    <h6 class="font-weight-bold">No Students Enrolled In This Class</h6>
+                    <p class="text-muted small">Share your class join code <strong>{{ academic_class.join_code }}</strong> with students to enroll them.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

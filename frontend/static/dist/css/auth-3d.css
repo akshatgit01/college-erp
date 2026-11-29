@@ -1,0 +1,63 @@
+/* Auth pages: full-bleed campus photo, live 3D canvas, glass card with 3D tilt. */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+html, body.auth-body { height: 100%; margin: 0; }
+body.auth-body {
+  font-family: 'Inter', sans-serif; color: #fff; overflow-x: hidden; min-height: 100vh;
+  background:
+    linear-gradient(115deg, rgba(10, 18, 56, .88) 0%, rgba(30, 58, 138, .70) 55%, rgba(14, 165, 233, .45) 100%),
+    url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1920&q=70') center / cover fixed;
+}
+
+#bg3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+.auth-shell {
+  position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr;
+  align-items: center; gap: 40px; padding: 40px 6vw; max-width: 1400px; margin: 0 auto;
+}
+
+/* Hero (left) */
+.auth-hero .brand { display: inline-flex; align-items: center; gap: 12px; font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; }
+.auth-hero .brand i { color: #f59e0b; }
+.auth-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(36px, 5vw, 64px); line-height: 1.08; margin: 24px 0 16px; }
+.auth-hero h1 span { color: #f59e0b; }
+.auth-hero p { font-size: 18px; max-width: 520px; color: rgba(255, 255, 255, .85); }
+.auth-hero .chips { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.auth-hero .chip { padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .25); backdrop-filter: blur(8px); font-weight: 600; font-size: 14px; }
+
+/* Card (right) */
+.auth-stage { perspective: 1200px; display: flex; justify-content: center; }
+.auth-card {
+  width: 100%; max-width: 460px; padding: 36px 34px; border-radius: 24px; color: #0f172a;
+  background: rgba(255, 255, 255, .92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, .6); box-shadow: 0 30px 80px rgba(2, 6, 23, .45);
+  transform-style: preserve-3d; will-change: transform;
+}
+.auth-card .card-title { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; margin: 0 0 4px; color: #1e3a8a; transform: translateZ(40px); }
+.auth-card .card-sub { color: #64748b; margin-bottom: 20px; transform: translateZ(25px); }
+.auth-card .form-group { margin-bottom: 14px; transform: translateZ(20px); }
+.auth-card .form-label { font-weight: 600; font-size: 14px; color: #334155; }
+.auth-card .form-control, .auth-card .form-select, .auth-card textarea {
+  border-radius: 12px; border: 1.5px solid #e2e8f0; padding: 11px 14px; background: #f8fafc; transition: all .2s;
+}
+.auth-card .form-control:focus { border-color: #0ea5e9; background: #fff; box-shadow: 0 0 0 4px rgba(14, 165, 233, .18); }
+.auth-card .input-group .btn { border-radius: 0 12px 12px 0; border: 1.5px solid #e2e8f0; border-left: 0; background: #f8fafc; color: #475569; }
+.auth-card .input-group .form-control { border-radius: 12px 0 0 12px; }
+.auth-card .btn-primary {
+  border: none; border-radius: 999px; padding: 12px; font-weight: 700; letter-spacing: .3px; transform: translateZ(35px);
+  background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 10px 24px rgba(37, 99, 235, .45); transition: transform .2s, box-shadow .2s;
+}
+.auth-card .btn-primary:hover { transform: translateZ(35px) translateY(-3px); box-shadow: 0 16px 32px rgba(37, 99, 235, .55); }
+.auth-card a { color: #2563eb; font-weight: 600; }
+.auth-card .alert { border-radius: 12px; }
+.auth-card .g-recaptcha { display: inline-block; }
+
+.auth-footer { text-align: center; margin-top: 18px; color: #94a3b8; font-size: 12px; }
+
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns: 1fr; padding: 24px 5vw; }
+  .auth-hero { text-align: center; }
+  .auth-hero p { margin: 0 auto; }
+  .auth-hero .chips { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

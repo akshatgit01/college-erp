@@ -1,0 +1,111 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<div class="page-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="font-weight-bold mb-1"><i class="fas fa-chalkboard text-primary mr-2"></i>My Academic Classes</h4>
+            <p class="text-muted small mb-0">Manage your course classes, view join codes, and access class workspaces.</p>
+        </div>
+        <a href="{% url 'staff_create_class' %}" class="btn btn-primary">
+            <i class="fas fa-plus-circle mr-1"></i> Create Class
+        </a>
+    </div>
+
+    {% if classes %}
+        <div class="row">
+            {% for cls in classes %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm border-0" style="border-radius: 12px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; border-top: 5px solid #5e64ff !important;">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge badge-light text-primary font-weight-bold px-2 py-1" style="font-size: 0.8rem; background-color: #eef0ff;">
+                                    {{ cls.course.name }}
+                                </span>
+                                {% if cls.section %}
+                                    <span class="badge badge-secondary px-2 py-1">Sec: {{ cls.section }}</span>
+                                {% endif %}
+                            </div>
+
+                            <h5 class="card-title font-weight-bold mb-1 text-dark">
+                                <a href="{% url 'staff_class_workspace' cls.id %}" class="text-dark text-decoration-none">
+                                    {{ cls.name }}
+                                </a>
+                            </h5>
+                            
+                            <p class="text-muted small mb-3">
+                                {% if cls.subject %}<i class="fas fa-book mr-1"></i> {{ cls.subject.name }} &bull; {% endif %}
+                                <i class="fas fa-calendar-alt mr-1"></i> {{ cls.session }}
+                                {% if cls.semester %}&bull; {{ cls.semester }}{% endif %}
+                            </p>
+
+                            {% if cls.description %}
+                                <p class="card-text text-secondary small mb-3" style="flex-grow: 1;">
+                                    {{ cls.description|truncatewords:18 }}
+                                </p>
+                            {% else %}
+                                <div style="flex-grow: 1;"></div>
+                            {% endif %}
+
+                            <!-- Join Code Box -->
+                            <div class="p-2 mb-3 rounded d-flex justify-content-between align-items-center" style="background-color: #f8f9fc; border: 1px dashed #d1d5db;">
+                                <div>
+                                    <span class="text-muted small text-uppercase font-weight-bold" style="font-size: 0.7rem;">Student Join Code</span>
+                                    <div class="font-weight-bold text-primary font-monospace" style="letter-spacing: 1px; font-size: 1.05rem;" id="code-{{ cls.id }}">
+                                        {{ cls.join_code }}
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-secondary copy-btn" data-code="{{ cls.join_code }}" title="Copy Join Code">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="small text-muted">
+                                    <i class="fas fa-users mr-1"></i> {{ cls.enrollments.count }} Student{{ cls.enrollments.count|pluralize }}
+                                </span>
+                                <a href="{% url 'staff_class_workspace' cls.id %}" class="btn btn-primary btn-sm px-3">
+                                    Open Workspace <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="erpnext-card p-5 text-center shadow-sm">
+            <div class="py-4">
+                <i class="fas fa-chalkboard-teacher fa-4x text-muted mb-3"></i>
+                <h5 class="font-weight-bold">No Academic Classes Created Yet</h5>
+                <p class="text-muted mb-4">You haven't created any academic classes yet. Create a class to generate a join code for your students and begin managing your class workspace.</p>
+                <a href="{% url 'staff_create_class' %}" class="btn btn-primary px-4">
+                    <i class="fas fa-plus-circle mr-1"></i> Create Your First Class
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock content %}
+
+{% block custom_js %}
+<script>
+$(document).ready(function() {
+    $('.copy-btn').click(function() {
+        var code = $(this).data('code');
+        var btn = $(this);
+        navigator.clipboard.writeText(code).then(function() {
+            var origHtml = btn.html();
+            btn.removeClass('btn-outline-secondary').addClass('btn-success').html('<i class="fas fa-check"></i>');
+            setTimeout(function() {
+                btn.removeClass('btn-success').addClass('btn-outline-secondary').html(origHtml);
+            }, 1800);
+        }).catch(function(err) {
+            alert('Join code: ' + code);
+        });
+    });
+});
+</script>
+{% endblock custom_js %}
